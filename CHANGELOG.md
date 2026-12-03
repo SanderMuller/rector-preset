@@ -5,6 +5,25 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.0 - 2026-12-03
+
+<!-- verified-sha: 48b65e0df6515de164bebd14a6cf9d376231051b -->
+### Breaking
+
+- Requires `rector/rector: ~2.9.2`. Rector 2.9.0 and 2.9.1 are refused: their code-quality set rewrites exceptions so `getCode()` returns 0.
+- Rector 2.9 removed `SetList::INSTANCEOF`, `SetList::EARLY_RETURN`, `SetList::IF`, `SetList::NAMING` and `SetList::PHP_52` to `PHP_86`. Remove them from your own `rector.php`.
+
+### Changed
+
+- `package()` no longer adds blank lines after statements, or turns `pi()` into `M_PI`.
+- Rector 2.9 rules skip more rewrites that could change behaviour.
+
+```
+composer require --dev "sandermuller/rector-preset:~2.9.0"
+
+```
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.8.1...2.9.0
+
 ## v2.8.1 - 2026-11-11
 
 <!-- verified-sha: 5990c7e5042ee7bb1b4ba2a1d5c4f44c61825d31 -->
@@ -16,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   return Preset::app(withoutSets: [HihahoSetList::ALL])
       ->withPhpSets()
       ->withRules([/* the hihaho rules you use */]);
+  
   
   ```
   A set the preset did not detect throws an `InvalidArgumentException`, so a typo or a prepared set such as `SetList::DEAD_CODE` does not pass silently. Turn a prepared set off with its own parameter.
