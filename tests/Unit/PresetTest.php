@@ -14,7 +14,7 @@ it('requires the Rector minor this package version mirrors', function (): void {
 
     assert(is_array($composer) && is_array($composer['require'] ?? null));
 
-    expect($composer['require']['rector/rector'] ?? null)->toBe('~2.8.0');
+    expect($composer['require']['rector/rector'] ?? null)->toBe('~2.9.2');
 });
 
 it('builds both presets through the public entry point', function (): void {

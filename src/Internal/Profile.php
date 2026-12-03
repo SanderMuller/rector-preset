@@ -24,7 +24,7 @@ use RectorLaravel\Set\LaravelSetList;
  * What separates the two presets: their skip lists and the rules the app preset adds.
  *
  * The lists come from a survey of 27 repos (specs/shared-rector-preset-package.md, §1.4 and §4.3).
- * Rules that do nothing in Rector 2.8 (deprecated, or in no set) are left out on purpose.
+ * Rules that do nothing in Rector 2.9 (deprecated, or in no set) are left out on purpose.
  *
  * @internal
  */

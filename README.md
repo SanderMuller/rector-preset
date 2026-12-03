@@ -11,10 +11,10 @@ Every project copies the same [Rector](https://getrector.com) setup into its `re
 ## Installation
 
 ```bash
-composer require --dev sandermuller/rector-preset:~2.8.0
+composer require --dev sandermuller/rector-preset:~2.9.0
 ```
 
-Requires PHP 8.4 and `rector/rector` 2.8. The preset refuses Rector extension versions that fail on Rector 2.8: `driftingly/rector-laravel` below 2.7.2 and `hihaho/rector-rules` below 1.2.1.
+Requires PHP 8.4 and `rector/rector` 2.9.2 or a later 2.9 patch. Rector 2.9.0 and 2.9.1 add `NarrowPreviousExceptionCodeArgRector` to the code-quality set, and that rule changes what `getCode()` returns. The preset refuses Rector extension versions that do not work with it: `driftingly/rector-laravel` below 2.7.2 and `hihaho/rector-rules` below 1.2.1.
 
 ## Usage
 
@@ -128,7 +128,7 @@ Both methods take the same named parameters:
 
 ## Versioning
 
-The major and minor version follow Rector: `2.8.x` requires `rector/rector: ~2.8.0`. A patch release can change what the presets do, and its release notes list each change. Run `rector --dry-run` in CI to see the effect of an update. See [PUBLIC_API.md](PUBLIC_API.md).
+The major and minor version follow Rector: `2.9.x` requires `rector/rector: ~2.9.2`. A patch release can change what the presets do, and its release notes list each change. Run `rector --dry-run` in CI to see the effect of an update. See [PUBLIC_API.md](PUBLIC_API.md).
 
 ## Testing
 

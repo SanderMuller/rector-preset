@@ -33,7 +33,7 @@ jobs:
       matrix:
         include:
           # PHP floor is 8.4: Pest 5 and PHPUnit 13 require it.
-          # prefer-lowest resolves rector/rector to 2.8.0, the floor of ~2.8.0.
+          # prefer-lowest resolves rector/rector to 2.9.2, the floor of ~2.9.2.
           - { php: '8.4', stability: prefer-lowest }
           - { php: '8.4', stability: prefer-stable }
           - { php: '8.5', stability: prefer-lowest }

@@ -7,7 +7,7 @@ use ReflectionProperty;
 
 /**
  * Reads the state a RectorConfigBuilder collected, so tests can assert what a preset configured
- * without booting Rector. The property names are the ones in rector/rector 2.8.
+ * without booting Rector. The property names are the ones in rector/rector 2.9.
  */
 final readonly class BuilderInspector
 {

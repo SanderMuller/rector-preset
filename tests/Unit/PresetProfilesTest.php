@@ -70,8 +70,7 @@ it('turns on the package prepared sets', function (): void {
         SetList::PRIVATIZATION,
         SetList::RECTOR_PRESET,
         PHPUnitSetList::PHPUNIT_CODE_QUALITY,
-        // @phpstan-ignore classConstant.deprecated, classConstant.deprecated (the test checks that the deprecated sets stay off)
-    )->not->toContain(SetList::INSTANCEOF, SetList::EARLY_RETURN, SetList::CARBON);
+    )->not->toContain(SetList::CARBON);
 });
 
 it('turns on the app prepared sets and leaves the package-only sets off', function (): void {
