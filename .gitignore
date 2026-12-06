@@ -45,4 +45,5 @@ phpstan.neon
 .claude/commands/
 .claude/skills/
 .config/boost/
+/.config/boost.local.json
 # <<< boost (managed) <<<
