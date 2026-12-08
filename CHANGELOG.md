@@ -20,7 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ```
 composer require --dev "sandermuller/rector-preset:~2.9.0"
-
 ```
 **Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.8.1...2.9.0
 
@@ -35,8 +34,6 @@ composer require --dev "sandermuller/rector-preset:~2.9.0"
   return Preset::app(withoutSets: [HihahoSetList::ALL])
       ->withPhpSets()
       ->withRules([/* the hihaho rules you use */]);
-  
-  
   ```
   A set the preset did not detect throws an `InvalidArgumentException`, so a typo or a prepared set such as `SetList::DEAD_CODE` does not pass silently. Turn a prepared set off with its own parameter.
   
