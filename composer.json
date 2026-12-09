@@ -39,7 +39,7 @@
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.3",
         "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
         "sandermuller/boost-skills": "^2.69.3",
         "sandermuller/laravel-fluent-validation-rector": "^1.18",
