@@ -5,6 +5,20 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.2 - 2026-12-16
+
+<!-- verified-sha: a153f8074426ff45477fb655bcefee36aac1fbbd -->
+
+## Changed
+
+- Moved the refusal of `hihaho/rector-rules` 1.0.0 from Composer to Rector startup. Update it to 1.2.1 or later (#34).
+
+## Fixed
+
+- Fixed Composer refusing the preset in a `hihaho/rector-rules` checkout without git history, as in a Dependabot run (#34).
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.1...v2.9.2
+
 ## v2.9.1 - 2026-12-16
 
 <!-- verified-sha: a512635e38613a2bae9644e71e10e5a58cdd8769 -->
