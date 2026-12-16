@@ -74,7 +74,7 @@ Both presets:
 
 Each prepared set is a parameter, for example `Preset::app(codingStyle: true)`. `instanceOf` and `earlyReturn` are not: Rector 2.8 deprecated both sets and moved their rules into `codeQuality`.
 
-Both presets skip `TernaryToNullsafeCoalesceRector` (its output fails PHPStan's `nullsafe.neverNull`) and `ExplicitNullableObjectInstanceRector` (on a nullable enum it lets `deadCode` delete reachable code).
+Both presets skip `TernaryToNullsafeCoalesceRector` (its output fails PHPStan's `nullsafe.neverNull`) and `ExplicitNullableObjectInstanceRector` (on a nullable enum it lets `deadCode` delete reachable code). When the Laravel code-quality set is on, both also skip rector-laravel's `EloquentQueryToModelStaticMethodRector`, so `Model::query()->with()` does not become `Model::with()`.
 
 `package()` also skips `AddArrowFunctionReturnTypeRector`, `InlineArrayReturnAssignRector`, `PrivatizeFinalClassMethodRector`, `RemoveUselessParamTagRector` and `RemoveUselessReturnTagRector`.
 

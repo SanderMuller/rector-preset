@@ -17,6 +17,7 @@ use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
+use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
 use RectorLaravel\Rector\MethodCall\ReplaceServiceContainerCallArgRector;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -118,6 +119,8 @@ enum Profile
             TernaryToNullsafeCoalesceRector::class => 'php',
             // On a nullable enum, its rewrite lets the deadCode set delete reachable code.
             ExplicitNullableObjectInstanceRector::class => 'codeQuality',
+            // Keeps Model::query()->with() from becoming Model::with(). Rector has this rule since 2.9.5.
+            EloquentQueryToModelStaticMethodRector::class => 'laravelCodeQuality',
         ];
     }
 

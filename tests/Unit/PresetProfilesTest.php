@@ -17,7 +17,9 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\Set\ValueObject\SetList;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
+use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
 use RectorLaravel\Rector\MethodCall\ReplaceServiceContainerCallArgRector;
+use SanderMuller\RectorPreset\Internal\ComposerProject;
 use SanderMuller\RectorPreset\Internal\Profile;
 use SanderMuller\RectorPreset\Tests\Support\BuilderInspector;
 use SanderMuller\RectorPreset\Tests\Support\PresetHarness;
@@ -56,6 +58,18 @@ function presetOf(
         $composerBased,
         $containerCacheDirectory,
     ));
+}
+
+/**
+ * Rector 2.9.5 added this rule. The standalone rector-laravel keeps Rector below that version.
+ *
+ * @return list<string>
+ */
+function rulesThisRectorLacks(): array
+{
+    return ComposerProject::current()->isOlderThan('rector/rector', '2.9.5')
+        ? [EloquentQueryToModelStaticMethodRector::class]
+        : [];
 }
 
 it('turns on the package prepared sets', function (): void {
@@ -123,7 +137,7 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
         static fn (mixed $skip): bool => is_string($skip) && ! str_starts_with($skip, '/'),
     ));
 
-    expect($ruleSkips)->toBe([
+    expect($ruleSkips)->toBe(array_values(array_diff([
         ApplyDefaultInsteadOfNullCoalesceRector::class,
         ReplaceServiceContainerCallArgRector::class,
         ArgumentAdderRector::class,
@@ -131,8 +145,14 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
         RestoreDefaultNullToNullableTypePropertyRector::class,
         TernaryToNullsafeCoalesceRector::class,
         ExplicitNullableObjectInstanceRector::class,
-    ]);
+        EloquentQueryToModelStaticMethodRector::class,
+    ], rulesThisRectorLacks())));
 })->group('extensions');
+
+it('skips EloquentQueryToModelStaticMethodRector in a package only when the Laravel code-quality set is on', function (): void {
+    expect(presetOf(Profile::Package, $this->root, ['driftingly/rector-laravel'])->skip())->toContain(EloquentQueryToModelStaticMethodRector::class)
+        ->and(presetOf(Profile::Package, $this->root)->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class);
+})->group('extensions')->skip(fn (): bool => rulesThisRectorLacks() !== [], 'Rector added the rule in 2.9.5');
 
 it('removes the unskipped rules from the skip list', function (): void {
     expect(presetOf(Profile::App, $this->root, unskip: [RestoreDefaultNullToNullableTypePropertyRector::class], detect: false)->skip())
@@ -179,7 +199,7 @@ it('lets a repo call withPhpSets() on the preset', function (): void {
 });
 
 it('keeps every skipped and added rule existing and not deprecated', function (Profile $profile): void {
-    $rules = [...$profile->skips(), ...$profile->rules(privatization: false)];
+    $rules = array_diff([...$profile->skips(), ...$profile->rules(privatization: false)], rulesThisRectorLacks());
 
     foreach ($rules as $rule) {
         expect(class_exists($rule))->toBeTrue($rule . ' no longer exists')
