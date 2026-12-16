@@ -21,7 +21,7 @@ it('requires the Rector minor this package version mirrors', function (): void {
 /*
  * hihaho/rector-rules has this preset as a dev dependency. Without git history, as in a Dependabot run,
  * Composer gives that root package the version "1.0.0+no-version-set". Semver ignores the part after
- * the plus sign, so the conflict has to let the real 1.0.0 through as well, although it does not work.
+ * the plus sign, so the conflict has to let the real 1.0.0 through as well. Detection refuses that one.
  */
 it('conflicts with old hihaho/rector-rules versions, but not with a checkout that has no version', function (string $version, bool $conflicts): void {
     $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
