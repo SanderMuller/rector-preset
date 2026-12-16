@@ -127,7 +127,6 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
         ApplyDefaultInsteadOfNullCoalesceRector::class,
         ReplaceServiceContainerCallArgRector::class,
         ArgumentAdderRector::class,
-        ClosureToArrowFunctionRector::class,
         PreferPHPUnitThisCallRector::class,
         RestoreDefaultNullToNullableTypePropertyRector::class,
         TernaryToNullsafeCoalesceRector::class,
@@ -136,9 +135,17 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
 })->group('extensions');
 
 it('removes the unskipped rules from the skip list', function (): void {
-    expect(presetOf(Profile::App, $this->root, unskip: [ClosureToArrowFunctionRector::class], detect: false)->skip())
-        ->not->toContain(ClosureToArrowFunctionRector::class)
+    expect(presetOf(Profile::App, $this->root, unskip: [RestoreDefaultNullToNullableTypePropertyRector::class], detect: false)->skip())
+        ->not->toContain(RestoreDefaultNullToNullableTypePropertyRector::class)
         ->toContain(ArgumentAdderRector::class);
+});
+
+it('skips ClosureToArrowFunctionRector only on a Rector that still has it in the PHP version sets', function (): void {
+    $older = PresetHarness::build(Profile::App, PresetHarness::project($this->root, rectorVersion: '2.9.4.0'), detect: false);
+    $newer = PresetHarness::build(Profile::App, PresetHarness::project($this->root, rectorVersion: '2.9.5.0'), detect: false);
+
+    expect(new BuilderInspector($older)->skip())->toContain(ClosureToArrowFunctionRector::class)
+        ->and(new BuilderInspector($newer)->skip())->not->toContain(ClosureToArrowFunctionRector::class);
 });
 
 it('adds the app rules and no package rules', function (): void {
@@ -184,7 +191,6 @@ it('keeps every skipped and added rule existing and not deprecated', function (P
 it('skips only the core app rules when the rector-laravel sets are off', function (): void {
     expect(presetOf(Profile::App, $this->root, detect: false)->skip())->toBe([
         ArgumentAdderRector::class,
-        ClosureToArrowFunctionRector::class,
         PreferPHPUnitThisCallRector::class,
         RestoreDefaultNullToNullableTypePropertyRector::class,
         TernaryToNullsafeCoalesceRector::class,

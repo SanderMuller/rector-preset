@@ -24,7 +24,7 @@ use RectorLaravel\Set\LaravelSetList;
  * What separates the two presets: their skip lists and the rules the app preset adds.
  *
  * The lists come from a survey of 27 repos (specs/shared-rector-preset-package.md, §1.4 and §4.3).
- * Rules that do nothing in Rector 2.9 (deprecated, or in no set) are left out on purpose.
+ * Rules that do nothing in any supported Rector version (deprecated, or in no set) are left out on purpose.
  *
  * @internal
  */
@@ -53,13 +53,14 @@ enum Profile
      * @param list<string> $extensionSets the extension sets the preset turned on
      * @return list<string>
      */
-    public function activeSkips(PreparedSets $sets, array $extensionSets): array
+    public function activeSkips(PreparedSets $sets, array $extensionSets, ComposerProject $project): array
     {
         $active = [];
 
         foreach ($this->skipSources() as $rule => $source) {
             $isOn = match ($source) {
                 'php' => true,
+                'phpBeforeRector295' => $project->isOlderThan('rector/rector', '2.9.5'),
                 'laravelCodeQuality' => self::hasLaravelSet($extensionSets, 'LARAVEL_CODE_QUALITY'),
                 'laravelContainerString' => self::hasLaravelSet($extensionSets, 'LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME'),
                 'deadCode' => $sets->deadCode,
@@ -88,7 +89,7 @@ enum Profile
     /**
      * Each skipped rule, with the set that registers it.
      *
-     * @return array<string, 'php'|'laravelCodeQuality'|'laravelContainerString'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
+     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelContainerString'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
      */
     private function skipSources(): array
     {
@@ -104,7 +105,7 @@ enum Profile
                 ApplyDefaultInsteadOfNullCoalesceRector::class => 'laravelCodeQuality',
                 ReplaceServiceContainerCallArgRector::class => 'laravelContainerString',
                 ArgumentAdderRector::class => 'php',
-                ClosureToArrowFunctionRector::class => 'php',
+                ClosureToArrowFunctionRector::class => 'phpBeforeRector295',
                 PreferPHPUnitThisCallRector::class => 'phpunitCodeQuality',
                 RestoreDefaultNullToNullableTypePropertyRector::class => 'php',
             ],

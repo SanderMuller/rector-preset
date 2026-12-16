@@ -2,6 +2,7 @@
 
 use SanderMuller\RectorPreset\Internal\ComposerProject;
 use SanderMuller\RectorPreset\Internal\ProjectRoot;
+use SanderMuller\RectorPreset\Tests\Support\PresetHarness;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -61,6 +62,37 @@ it('reports installed dependencies but never the root package', function (): voi
         ->and($project->isInstalled('acme/extension'))->toBeFalse()
         ->and($project->isInstalled('acme/replaced'))->toBeFalse()
         ->and($project->isInstalled('acme/missing'))->toBeFalse();
+});
+
+it('sees Laravel package discovery in the composer.json of the root package', function (?string $composerJson, bool $expected): void {
+    $root = PresetHarness::temporaryRoot();
+
+    if ($composerJson !== null) {
+        file_put_contents($root . '/composer.json', $composerJson);
+    }
+
+    $usesLaravelDiscovery = new ComposerProject('acme/package', $root, [])->usesLaravelDiscovery();
+    PresetHarness::remove($root);
+
+    expect($usesLaravelDiscovery)->toBe($expected);
+})->with([
+    'a provider' => ['{"extra": {"laravel": {"providers": ["Acme\\\\Provider"]}}}', true],
+    'an alias' => ['{"extra": {"laravel": {"aliases": {"Acme": "Acme\\\\Facade"}}}}', true],
+    'only dont-discover, as in a Laravel application' => ['{"extra": {"laravel": {"dont-discover": []}}}', false],
+    'empty lists' => ['{"extra": {"laravel": {"providers": [], "aliases": {}}}}', false],
+    'no extra' => ['{"name": "acme/package"}', false],
+    'invalid JSON' => ['{', false],
+    'no composer.json' => [null, false],
+]);
+
+it('compares the installed version of a dependency', function (): void {
+    $project = new ComposerProject('acme/app', '/project', [
+        'acme/dependency' => ['version' => '2.9.5.0', 'install_path' => '/project/vendor/acme/dependency'],
+    ]);
+
+    expect($project->isOlderThan('acme/dependency', '2.9.6'))->toBeTrue()
+        ->and($project->isOlderThan('acme/dependency', '2.9.5'))->toBeFalse()
+        ->and($project->isOlderThan('acme/missing', '2.9.5'))->toBeFalse();
 });
 
 it('resolves the project root from the given installation', function (): void {

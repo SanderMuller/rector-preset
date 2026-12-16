@@ -16,6 +16,15 @@ composer require --dev sandermuller/rector-preset:^2.9
 
 Requires PHP 8.4 and `rector/rector` 2.9.2 or a later 2.9 patch. Rector 2.9.0 and 2.9.1 add `NarrowPreviousExceptionCodeArgRector` to the code-quality set, and that rule changes what `getCode()` returns. The preset refuses Rector extension versions that do not work with it: `driftingly/rector-laravel` below 2.7.2 and `hihaho/rector-rules` below 1.2.1.
 
+Rector 2.9.5 and later bundle `driftingly/rector-laravel` and conflict with the standalone package. While the standalone package is installed, Composer keeps Rector at 2.9.4. To get the newest Rector:
+
+```bash
+composer remove --dev driftingly/rector-laravel
+composer update rector/rector --with-all-dependencies
+```
+
+In `package()`, detection of the Laravel sets then changes: see [Detection](#detection). When it no longer finds them, remove the Laravel sets from your `withoutSets` too.
+
 ## Usage
 
 For a Laravel application:
@@ -43,7 +52,7 @@ return Preset::package()
 Each method returns Rector's own `RectorConfigBuilder`. Add your PHP set, configured rules and project skips to it:
 
 ```php
-return Preset::app(unskip: [Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class])
+return Preset::app(unskip: [Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector::class])
     ->withPhpSets(php84: true)
     ->withSkip([__DIR__ . '/app/Models/Example.php'])
     ->withFluentCallNewLine(false);
@@ -69,9 +78,9 @@ Both presets skip `TernaryToNullsafeCoalesceRector` (its output fails PHPStan's 
 
 `package()` also skips `AddArrowFunctionReturnTypeRector`, `InlineArrayReturnAssignRector`, `PrivatizeFinalClassMethodRector`, `RemoveUselessParamTagRector` and `RemoveUselessReturnTagRector`.
 
-`app()` also skips `ArgumentAdderRector`, `ClosureToArrowFunctionRector`, `PreferPHPUnitThisCallRector` and `RestoreDefaultNullToNullableTypePropertyRector`, plus rector-laravel's `ApplyDefaultInsteadOfNullCoalesceRector` and `ReplaceServiceContainerCallArgRector`. It adds `PreferPHPUnitSelfCallRector`, and `PrivatizeFinalClassPropertyRector` while `privatization` is off.
+`app()` also skips `ArgumentAdderRector`, `PreferPHPUnitThisCallRector` and `RestoreDefaultNullToNullableTypePropertyRector`, plus rector-laravel's `ApplyDefaultInsteadOfNullCoalesceRector` and `ReplaceServiceContainerCallArgRector`. It adds `PreferPHPUnitSelfCallRector`, and `PrivatizeFinalClassPropertyRector` while `privatization` is off. Below Rector 2.9.5 it skips `ClosureToArrowFunctionRector` too; later versions no longer have that rule in a set.
 
-A skip is left out when its rule class does not exist, or when you turn off the set that registers the rule. The skips for PHP-version rules (`TernaryToNullsafeCoalesceRector`, `ArgumentAdderRector`, `ClosureToArrowFunctionRector`, `RestoreDefaultNullToNullableTypePropertyRector`) always stay, so call `withPhpSets()` in your `rector.php`.
+A skip is left out when its rule class does not exist, or when you turn off the set that registers the rule. The skips for PHP-version rules (`TernaryToNullsafeCoalesceRector`, `ArgumentAdderRector`, `RestoreDefaultNullToNullableTypePropertyRector`) always stay, so call `withPhpSets()` in your `rector.php`.
 
 ## Detection
 
@@ -82,15 +91,17 @@ With `detect: true` (the default), the preset looks at your folders and at the p
 | The folder exists: `app`, `src`, `config`, `routes`, `database/factories`, `database/seeders`, `tests`, `workbench`, `bootstrap` | The folder to `withPaths()`. `database/migrations` is never scanned. `bootstrap/cache`, `.cache` and `workbench/database/migrations` are skipped. |
 | `app()`, or `package(composerBased: true)` | `withComposerBased()` for the installed `laravel/framework`, `symfony/framework-bundle`, `doctrine/orm` and `twig/twig` |
 | `phpunit/phpunit` without `pestphp/pest`, in both presets | `withComposerBased(phpunit: true)` |
-| `driftingly/rector-laravel` | `LARAVEL_CODE_QUALITY`, `LARAVEL_ARRAYACCESS_TO_METHOD_CALL`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`, `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`, `LARAVEL_COLLECTION` |
+| `laravel/framework` in `app()`, or Laravel package discovery in `package()`, with Rector 2.9.5 or later; `driftingly/rector-laravel` with an older Rector | `LARAVEL_CODE_QUALITY`, `LARAVEL_ARRAYACCESS_TO_METHOD_CALL`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`, `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`, `LARAVEL_COLLECTION` |
 | `pestphp/pest-plugin-rector` | `CODING_STYLE` |
 | `mrpunyapal/rector-pest` | `PEST_CODE_QUALITY`, `PEST_CHAIN`, and `PEST_LARAVEL` with `pestphp/pest-plugin-laravel` |
 | `hihaho/rector-rules` | `HihahoSetList::ALL` |
 | `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` |
 
-`package()` leaves the framework sets off, because Rector picks their rules from the installed version, not from the range your package supports. Pass `composerBased: true` when your package supports one major version. `composerBased: false` turns every composer-based set off, PHPUnit included.
+`package()` leaves the composer-based framework sets off, because Rector picks their rules from the installed version, not from the range your package supports. Pass `composerBased: true` when your package supports one major version. `composerBased: false` turns every composer-based set off, PHPUnit included.
 
 An extension set is added only when its constant exists in the installed release.
+
+The Laravel sets rewrite plain PHP, for example `unlink()` to the `File` facade, so `package()` turns them on only for a package that runs inside Laravel. With Rector 2.9.5 or later, it looks for `providers` or `aliases` under `extra.laravel` in your `composer.json`. An installed `laravel/framework` is not enough, because Testbench installs it too. For a Laravel package without package discovery, add the sets with `withSets()`.
 
 To leave out one detected extension set, pass its constant to `withoutSets`. The other detected sets stay on:
 

@@ -157,17 +157,31 @@ it('turns every composer-based set off with composerBased: false', function (): 
     expect($sets)->not->toContain(LaravelSetList::COMPOSER_BASED, PHPUnitSetList::COMPOSER_BASED);
 })->group('extensions');
 
-it('adds the Laravel sets when rector-laravel is installed, in both presets', function (Profile $profile): void {
-    expect(detected($profile, $this->root, ['driftingly/rector-laravel'])->sets())->toContain(
+it('adds the Laravel sets', function (Profile $profile, string $package, string $composerJson): void {
+    file_put_contents($this->root . '/composer.json', $composerJson);
+
+    expect(detected($profile, $this->root, [$package])->sets())->toContain(
         LaravelSetList::LARAVEL_CODE_QUALITY,
         LaravelSetList::LARAVEL_ARRAYACCESS_TO_METHOD_CALL,
         LaravelSetList::LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME,
         LaravelSetList::LARAVEL_FACADE_ALIASES_TO_FULL_NAMES,
         LaravelSetList::LARAVEL_COLLECTION,
     );
-})->with([Profile::App, Profile::Package])->group('extensions');
+})->with([
+    'app() with Laravel' => [Profile::App, 'laravel/framework', '{}'],
+    'app() with the standalone rector-laravel' => [Profile::App, 'driftingly/rector-laravel', '{}'],
+    'package() with Laravel package discovery' => [Profile::Package, 'laravel/framework', '{"extra": {"laravel": {"providers": ["Acme\\\\Provider"]}}}'],
+    'package() with the standalone rector-laravel' => [Profile::Package, 'driftingly/rector-laravel', '{}'],
+])->group('extensions');
 
-it('adds no Laravel sets when rector-laravel is not a project dependency', function (): void {
+it('adds no Laravel sets to a package that only has Laravel installed, as with Testbench', function (): void {
+    $project = PresetHarness::project($this->root, ['laravel/framework']);
+
+    expect(Detection::extensionSets($project, Profile::Package))
+        ->toBeEmpty();
+})->group('extensions');
+
+it('adds no Laravel sets without laravel/framework or rector-laravel', function (): void {
     expect(detected(Profile::App, $this->root)->sets())->not->toContain(LaravelSetList::LARAVEL_CODE_QUALITY);
 })->group('extensions');
 
@@ -191,7 +205,7 @@ it('adds the hihaho set when hihaho/rector-rules is a dependency', function (): 
 it('does not add the hihaho set to hihaho/rector-rules itself', function (): void {
     $project = PresetHarness::project($this->root, ['hihaho/rector-rules'], name: 'hihaho/rector-rules');
 
-    expect(Detection::extensionSets($project))->not->toContain(HihahoSetList::ALL);
+    expect(Detection::extensionSets($project, Profile::Package))->not->toContain(HihahoSetList::ALL);
 })->group('extensions');
 
 it('adds the FluentValidation sets, without SCHEMA', function (): void {

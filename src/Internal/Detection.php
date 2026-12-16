@@ -15,6 +15,7 @@ use SanderMuller\FluentValidationRector\Set\FluentValidationSetList;
  *
  * Every extension set is read only after a class_exists() check on its set list and a defined() check
  * on its constant, and only when the extension is a dependency of the project (never the root package).
+ * The Laravel sets also turn on without one, because Rector 2.9.5 and later bundle rector-laravel.
  *
  * @internal
  */
@@ -80,7 +81,7 @@ final class Detection
             $builder->withComposerBased(...$flags);
         }
 
-        $detected = self::extensionSets($project);
+        $detected = self::extensionSets($project, $profile);
         $unknown = array_values(array_diff($withoutSets, $detected));
 
         if ($unknown !== []) {
@@ -157,11 +158,11 @@ final class Detection
     /**
      * @return list<string>
      */
-    public static function extensionSets(ComposerProject $project): array
+    public static function extensionSets(ComposerProject $project, Profile $profile): array
     {
         $sets = [];
 
-        if ($project->isInstalled('driftingly/rector-laravel')) {
+        if ($project->isInstalled('driftingly/rector-laravel') || self::runsInLaravel($project, $profile)) {
             $sets = [...$sets, ...self::constants(LaravelSetList::class, [
                 'LARAVEL_CODE_QUALITY',
                 'LARAVEL_ARRAYACCESS_TO_METHOD_CALL',
@@ -194,6 +195,18 @@ final class Detection
         }
 
         return $sets;
+    }
+
+    /**
+     * An installed laravel/framework proves nothing for a package: Testbench installs it for the tests
+     * of packages that run without Laravel, and the Laravel sets rewrite unlink() and $_SERVER to facades.
+     */
+    private static function runsInLaravel(ComposerProject $project, Profile $profile): bool
+    {
+        return match ($profile) {
+            Profile::App => $project->isInstalled('laravel/framework'),
+            Profile::Package => $project->usesLaravelDiscovery(),
+        };
     }
 
     /**

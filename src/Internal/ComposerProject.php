@@ -58,4 +58,28 @@ final readonly class ComposerProject
         // A package that is only replaced or provided by another one has no install of its own.
         return isset($this->versions[$package]['version']) || isset($this->versions[$package]['install_path']);
     }
+
+    /**
+     * Whether the root package registers a provider or an alias through Laravel package discovery.
+     */
+    public function usesLaravelDiscovery(): bool
+    {
+        $file = $this->rootPath . '/composer.json';
+        $composer = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $extra = is_array($composer) ? $composer['extra'] ?? null : null;
+        $laravel = is_array($extra) ? $extra['laravel'] ?? null : null;
+
+        return is_array($laravel) && (($laravel['providers'] ?? []) !== [] || ($laravel['aliases'] ?? []) !== []);
+    }
+
+    /**
+     * False when the package is not installed.
+     */
+    public function isOlderThan(string $package, string $version): bool
+    {
+        $data = $this->versions[$package] ?? null;
+        $installed = is_array($data) ? $data['version'] ?? null : null;
+
+        return is_string($installed) && version_compare($installed, $version, '<');
+    }
 }

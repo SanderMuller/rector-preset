@@ -1,5 +1,11 @@
 <?php declare(strict_types=1);
 
+use Rector\Config\RectorConfig;
+
+// Rector bundles rector-laravel since 2.9.5. Outside the Rector binary, its RectorLaravel classes
+// only autoload after the first class in the Rector namespace has loaded.
+class_exists(RectorConfig::class);
+
 /*
 |--------------------------------------------------------------------------
 | Test Case

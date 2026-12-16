@@ -48,9 +48,12 @@ final class PresetHarness
     /**
      * @param list<string> $installed package names installed in the fake project
      */
-    public static function project(string $root, array $installed = [], string $name = 'acme/project'): ComposerProject
+    public static function project(string $root, array $installed = [], string $name = 'acme/project', string $rectorVersion = '2.9.6.0'): ComposerProject
     {
-        $versions = [$name => ['version' => '1.0.0.0', 'install_path' => $root]];
+        $versions = [
+            $name => ['version' => '1.0.0.0', 'install_path' => $root],
+            'rector/rector' => ['version' => $rectorVersion, 'install_path' => $root . '/vendor/rector/rector'],
+        ];
 
         foreach ($installed as $package) {
             $versions[$package] = ['version' => '1.0.0.0', 'install_path' => $root . '/vendor/' . $package];

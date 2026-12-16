@@ -34,12 +34,15 @@ jobs:
         include:
           # PHP floor is 8.4: Pest 5 and PHPUnit 13 require it.
           # prefer-lowest resolves rector/rector to 2.9.2, the floor of ~2.9.2.
-          - { php: '8.4', stability: prefer-lowest }
-          - { php: '8.4', stability: prefer-stable }
-          - { php: '8.5', stability: prefer-lowest }
-          - { php: '8.5', stability: prefer-stable }
+          # Rector bundles rector-laravel since 2.9.5 and conflicts with the standalone package, so a
+          # standalone lane stays on 2.9.4 or below.
+          - { php: '8.4', stability: prefer-lowest, rector-laravel: standalone }
+          - { php: '8.4', stability: prefer-stable, rector-laravel: standalone }
+          - { php: '8.4', stability: prefer-stable, rector-laravel: bundled }
+          - { php: '8.5', stability: prefer-lowest, rector-laravel: standalone }
+          - { php: '8.5', stability: prefer-stable, rector-laravel: bundled }
 
-    name: P${{ matrix.php }} - ${{ matrix.stability }}
+    name: P${{ matrix.php }} - ${{ matrix.stability }} - ${{ matrix.rector-laravel }} rector-laravel
 
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +55,10 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Add the standalone rector-laravel
+        if: matrix.rector-laravel == 'standalone'
+        run: composer require --dev --no-update driftingly/rector-laravel:^2.7.2
+
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
@@ -60,12 +67,17 @@ jobs:
 
   # The presets reference rector-laravel, the Pest Rector packages, hihaho/rector-rules and
   # laravel-fluent-validation-rector only behind class_exists() checks. This job removes them all
-  # and runs the suite again, including the boot tests, to prove those checks.
+  # and runs the suite again, including the boot tests, to prove those checks. Only the lowest Rector
+  # runs without rector-laravel: Rector 2.9.5 and later bundle it.
   without-extensions:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        stability: [prefer-lowest, prefer-stable]
 
-    name: P8.4 - without extensions
+    name: P8.4 - without extensions - ${{ matrix.stability }}
 
     steps:
       - uses: actions/checkout@v7
@@ -80,8 +92,8 @@ jobs:
 
       - name: Remove the extensions
         run: |
-          composer remove --dev --no-update driftingly/rector-laravel mrpunyapal/rector-pest pestphp/pest-plugin-rector hihaho/rector-rules sandermuller/laravel-fluent-validation-rector
-          composer update --prefer-dist --no-interaction
+          composer remove --dev --no-update mrpunyapal/rector-pest pestphp/pest-plugin-rector hihaho/rector-rules sandermuller/laravel-fluent-validation-rector
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
       - name: Execute tests
         run: vendor/bin/pest --ci --exclude-group=extensions

@@ -36,7 +36,7 @@ final class PresetFactory
             ? Detection::apply($builder, $project, $root, $profile, $composerBased, $withoutSets)
             : [];
 
-        $skips = SkipList::resolve($profile->activeSkips($preparedSets, $extensionSets), $unskip);
+        $skips = SkipList::resolve($profile->activeSkips($preparedSets, $extensionSets, $project), $unskip);
 
         if ($skips !== []) {
             $builder->withSkip($skips);

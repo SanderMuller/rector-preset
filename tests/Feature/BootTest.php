@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
-use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
+use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
+use SanderMuller\RectorPreset\Internal\Profile;
 use SanderMuller\RectorPreset\Tests\Support\PresetHarness;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -10,8 +11,9 @@ use Symfony\Component\Process\Process;
  * unit tests cannot: that every set file resolves, that no skipped rule is missing, and that Rector
  * accepts the config as a whole (for example the level-method check).
  *
- * The extensions this package detects are dev dependencies here. The CI job "without extensions"
- * removes them and runs this file again, which proves the class_exists() guards.
+ * The extensions this package detects are dev dependencies here, except rector-laravel, which Rector
+ * 2.9.5 and later bundle. The CI job "without extensions" removes them and runs this file again,
+ * which proves the class_exists() guards.
  */
 
 function copyFixture(string $fixture, string $target): void
@@ -112,9 +114,21 @@ function rectorWarnings(string $projectRoot, string $presetCall): array
     );
     $process->run();
 
+    expect($process->getExitCode())->toBeIn([0, 2], $process->getOutput() . $process->getErrorOutput());
+
     preg_match_all('/^\s*\[WARNING\].*$/m', $process->getOutput() . "\n" . $process->getErrorOutput(), $matches);
 
     return array_map(trim(...), $matches[0]);
+}
+
+/**
+ * Preset::package() reads the composer.json of this repository. This call reads the one in the fixture copy.
+ */
+function packagePresetCall(): string
+{
+    $harness = '\\' . PresetHarness::class;
+
+    return "{$harness}::build(\\" . Profile::class . "::Package, {$harness}::project(__DIR__, ['laravel/framework']))->withPhpSets(php84: true)";
 }
 
 function writePresetConfig(string $projectRoot, string $presetCall): void
@@ -205,13 +219,45 @@ it('runs the preset without a Rector warning', function (string $fixture, string
     'app' => ['laravel-app', 'Preset::app(projectRoot: __DIR__)->withPhpSets(php84: true)'],
 ]);
 
+it('rewrites plain PHP to a facade only in a package that uses Laravel package discovery', function (): void {
+    copyFixture('package-project', $this->root);
+    file_put_contents($this->root . '/src/Cleaner.php', <<<'PHP'
+        <?php declare(strict_types=1);
+
+        namespace Fixture\Package;
+
+        final class Cleaner
+        {
+            public function clean(string $path): void
+            {
+                unlink($path);
+            }
+        }
+
+        PHP);
+
+    $withoutDiscovery = runRector($this->root, packagePresetCall());
+
+    file_put_contents($this->root . '/composer.json', '{"extra": {"laravel": {"providers": ["Fixture\\\\Package\\\\Provider"]}}}');
+    $withDiscovery = runRector($this->root, packagePresetCall());
+
+    expect($withoutDiscovery['errors'])
+        ->toBeEmpty()
+        ->and(implode("\n", $withoutDiscovery['changed']))->not->toContain('src/Cleaner.php')
+        ->and($withDiscovery['errors'])
+        ->toBeEmpty()
+        ->and(implode("\n", $withDiscovery['changed']))->toContain('src/Cleaner.php')
+        ->and(rectorWarnings($this->root, packagePresetCall()))
+        ->toBeEmpty();
+})->group('extensions');
+
 it('proves the warning check sees a skipped rule that no set registers', function (): void {
     copyFixture('laravel-app', $this->root);
 
     // The app preset turns codingStyle off, and only that set registers this rule.
     $warnings = rectorWarnings(
         $this->root,
-        'Preset::app(projectRoot: __DIR__)->withPhpSets(php84: true)->withSkip([' . CatchExceptionNameMatchingTypeRector::class . '::class])',
+        'Preset::app(projectRoot: __DIR__)->withPhpSets(php84: true)->withSkip([' . SplitDoubleAssignRector::class . '::class])',
     );
 
     expect(implode("\n", $warnings))->toContain('never registered');
@@ -221,7 +267,7 @@ it('boots the README example', function (): void {
     copyFixture('laravel-app', $this->root);
 
     $readmeExample = <<<'PHP'
-        Preset::app(projectRoot: __DIR__, unskip: [Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class])
+        Preset::app(projectRoot: __DIR__, unskip: [Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector::class])
                 ->withPhpSets(php84: true)
                 ->withSkip([__DIR__ . '/app/Models/Example.php'])
                 ->withFluentCallNewLine(false)

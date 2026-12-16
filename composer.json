@@ -24,7 +24,6 @@
         "rector/rector": "~2.9.2"
     },
     "require-dev": {
-        "driftingly/rector-laravel": "^2.7.2",
         "hihaho/rector-rules": "^1.7.2",
         "laravel/pao": "^1.1",
         "laravel/pint": "^1.32",
@@ -52,7 +51,6 @@
         "tomasvotruba/type-coverage": "^2.5"
     },
     "suggest": {
-        "driftingly/rector-laravel": "Enables the Laravel sets and skips when installed",
         "hihaho/rector-rules": "Enables HihahoSetList::ALL when installed",
         "mrpunyapal/rector-pest": "Enables the Pest code-quality and chain sets when installed",
         "pestphp/pest-plugin-rector": "Enables the Pest coding-style set when installed",
