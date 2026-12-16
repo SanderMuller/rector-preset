@@ -56,7 +56,7 @@ final class PresetHarness
         ];
 
         foreach ($installed as $package) {
-            $versions[$package] = ['version' => '1.0.0.0', 'install_path' => $root . '/vendor/' . $package];
+            $versions[$package] = ['version' => '2.0.0.0', 'install_path' => $root . '/vendor/' . $package];
         }
 
         return new ComposerProject($name, $root, $versions);

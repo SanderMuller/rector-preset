@@ -10,6 +10,7 @@ use RectorLaravel\Rector\MethodCall\ReplaceServiceContainerCallArgRector;
 use RectorLaravel\Set\LaravelSetList;
 use RectorPest\Set\PestSetList as CommunityPestSetList;
 use SanderMuller\FluentValidationRector\Set\FluentValidationSetList;
+use SanderMuller\RectorPreset\Internal\ComposerProject;
 use SanderMuller\RectorPreset\Internal\Detection;
 use SanderMuller\RectorPreset\Internal\Profile;
 use SanderMuller\RectorPreset\Tests\Support\BuilderInspector;
@@ -202,8 +203,16 @@ it('adds the hihaho set when hihaho/rector-rules is a dependency', function (): 
     expect(detected(Profile::App, $this->root, ['hihaho/rector-rules'])->sets())->toContain(HihahoSetList::ALL);
 })->group('extensions');
 
+it('refuses hihaho/rector-rules 1.0.0, which the Composer conflict lets through', function (): void {
+    $project = new ComposerProject('acme/app', $this->root, [
+        'hihaho/rector-rules' => ['version' => '1.0.0.0', 'install_path' => $this->root . '/vendor/hihaho/rector-rules'],
+    ]);
+
+    Detection::extensionSets($project, Profile::App);
+})->throws(RuntimeException::class, 'hihaho/rector-rules 1.0.0 does not work with this preset. Update it to 1.2.1 or later.');
+
 it('does not add the hihaho set to hihaho/rector-rules itself', function (): void {
-    $project = PresetHarness::project($this->root, ['hihaho/rector-rules'], name: 'hihaho/rector-rules');
+    $project = PresetHarness::project($this->root, name: 'hihaho/rector-rules');
 
     expect(Detection::extensionSets($project, Profile::Package))->not->toContain(HihahoSetList::ALL);
 })->group('extensions');

@@ -82,4 +82,14 @@ final readonly class ComposerProject
 
         return is_string($installed) && version_compare($installed, $version, '<');
     }
+
+    /**
+     * @param string $version as Composer normalises it, for example "1.0.0.0"
+     */
+    public function isVersion(string $package, string $version): bool
+    {
+        $data = $this->versions[$package] ?? null;
+
+        return is_array($data) && ($data['version'] ?? null) === $version;
+    }
 }

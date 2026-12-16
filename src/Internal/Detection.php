@@ -8,6 +8,7 @@ use Pest\Rector\Set\PestSetList as OfficialPestSetList;
 use Rector\Configuration\RectorConfigBuilder;
 use RectorLaravel\Set\LaravelSetList;
 use RectorPest\Set\PestSetList as CommunityPestSetList;
+use RuntimeException;
 use SanderMuller\FluentValidationRector\Set\FluentValidationSetList;
 
 /**
@@ -186,6 +187,12 @@ final class Detection
         }
 
         if ($project->isInstalled('hihaho/rector-rules')) {
+            // The conflict in composer.json refuses every other version below 1.2.1. It has to let 1.0.0
+            // through, because Composer gives that version to a root package without git history.
+            if ($project->isVersion('hihaho/rector-rules', '1.0.0.0')) {
+                throw new RuntimeException('hihaho/rector-rules 1.0.0 does not work with this preset. Update it to 1.2.1 or later.');
+            }
+
             $sets = [...$sets, ...self::constants(HihahoSetList::class, ['ALL'])];
         }
 
