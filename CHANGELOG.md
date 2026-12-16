@@ -5,6 +5,28 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.1 - 2026-12-16
+
+<!-- verified-sha: a512635e38613a2bae9644e71e10e5a58cdd8769 -->
+
+## Changed
+
+- Supported Rector 2.9.5 and 2.9.6, which bundle `driftingly/rector-laravel` and refuse the standalone package. With it installed, Rector stays at 2.9.4. To upgrade:
+  ```
+  composer remove --dev driftingly/rector-laravel
+  composer update rector/rector --with-all-dependencies
+  ```
+- On Rector 2.9.5 and later, `app()` turns on the Laravel sets when `laravel/framework` is installed.
+- On Rector 2.9.5 and later, `package()` turns on the Laravel sets when `extra.laravel` in `composer.json` lists `providers` or `aliases`. These sets rewrite plain PHP, such as `unlink()`, to facades. If your package also runs outside Laravel, leave them out with `withoutSets`.
+- On Rector 2.9.5 and later, `package()` leaves the Laravel sets off without package discovery. Add them with `withSets()`, and remove them from `withoutSets`, which throws for a set that is not detected.
+
+## Fixed
+
+- Fixed `app()` and `package()` dropping every Laravel set on Rector 2.9.5 and 2.9.6.
+- Fixed the `never registered` warning about `ClosureToArrowFunctionRector` in `app()` on Rector 2.9.5 and later.
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.0...v2.9.1
+
 ## v2.9.0 - 2026-12-03
 
 <!-- verified-sha: 48b65e0df6515de164bebd14a6cf9d376231051b -->
