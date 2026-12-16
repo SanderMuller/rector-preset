@@ -58,7 +58,7 @@
     },
     "conflict": {
         "driftingly/rector-laravel": "<2.7.2",
-        "hihaho/rector-rules": "<1.2.1"
+        "hihaho/rector-rules": "<1.2.1 !=1.0.0"
     },
     "autoload": {
         "psr-4": {

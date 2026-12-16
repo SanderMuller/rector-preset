@@ -14,7 +14,7 @@ Every project copies the same [Rector](https://getrector.com) setup into its `re
 composer require --dev sandermuller/rector-preset:^2.9
 ```
 
-Requires PHP 8.4 and `rector/rector` 2.9.2 or a later 2.9 patch. Rector 2.9.0 and 2.9.1 add `NarrowPreviousExceptionCodeArgRector` to the code-quality set, and that rule changes what `getCode()` returns. The preset refuses Rector extension versions that do not work with it: `driftingly/rector-laravel` below 2.7.2 and `hihaho/rector-rules` below 1.2.1.
+Requires PHP 8.4 and `rector/rector` 2.9.2 or a later 2.9 patch. Rector 2.9.0 and 2.9.1 add `NarrowPreviousExceptionCodeArgRector` to the code-quality set, and that rule changes what `getCode()` returns. The preset refuses Rector extension versions that do not work with it: `driftingly/rector-laravel` below 2.7.2 and `hihaho/rector-rules` below 1.2.1. Composer still accepts `hihaho/rector-rules` 1.0.0, but that version does not work with the preset either.
 
 Rector 2.9.5 and later bundle `driftingly/rector-laravel` and conflict with the standalone package. While the standalone package is installed, Composer keeps Rector at 2.9.4. To get the newest Rector:
 
