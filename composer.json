@@ -21,7 +21,7 @@
     "require": {
         "php": "^8.4",
         "composer-runtime-api": "^2.2",
-        "rector/rector": "~2.9.2"
+        "rector/rector": "~2.9.4"
     },
     "require-dev": {
         "hihaho/rector-rules": "^1.7.2",
