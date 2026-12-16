@@ -40,7 +40,7 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
-        "sandermuller/boost-skills": "^2.69.3",
+        "sandermuller/boost-skills": "^2.70.0",
         "sandermuller/laravel-fluent-validation-rector": "^1.18",
         "sandermuller/package-boost-php": "^1.0",
         "spaze/phpstan-disallowed-calls": "^4.15",
