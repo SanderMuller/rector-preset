@@ -4,7 +4,9 @@ use SanderMuller\PhpstanPreset\Preset;
 
 return Preset::package()
     // Project trees that the boot tests run Rector on; not package code.
-    ->withExcludePaths(['tests/Fixtures'])
+    ->withExcludePaths([
+        'tests/Fixtures',
+    ])
     // The tests exercise the package's own @internal classes. Pest test files have no
     // namespace, so PHPStan counts them as outside the SanderMuller root namespace.
     ->withIgnoredError(identifier: 'classConstant.internalEnum', paths: ['tests/*'])
