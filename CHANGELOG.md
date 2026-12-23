@@ -5,6 +5,14 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.4 - 2026-12-23
+
+### Changed
+
+- Raised the parallel job size from 15 to 60 files. Runs without a result cache restart workers less often. Each worker can use more memory (#49).
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.3...v2.9.4
+
 ## v2.9.3 - 2026-12-16
 
 <!-- verified-sha: 7649727e05e1b339943354e0a46ed1213a2a41a9 -->
