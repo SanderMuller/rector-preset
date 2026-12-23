@@ -3,9 +3,10 @@ updates:
 
   - package-ecosystem: "composer"
     directory: "/"
-    # This is a library: raise "~2.9.2" to "~2.10.0" when Rector releases a new minor, instead of
-    # widening the range. The package version follows the Rector minor (see PUBLIC_API.md).
-    versioning-strategy: increase
+    # Raise "~2.9.2" to "~2.10.0" when Rector releases a new minor, instead of widening the range. The
+    # package version follows the Rector minor (see PUBLIC_API.md). "increase" also raises the minimum
+    # for each Rector patch, and Rector 2.9.5 and later conflict with the standalone rector-laravel.
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
