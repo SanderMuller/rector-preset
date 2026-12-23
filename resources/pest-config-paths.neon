@@ -1,0 +1,6 @@
+# By default pestphp/pest-plugin-phpstan searches the whole project root for Pest.php, every checkout
+# under .claude/worktrees included. pestphp/pest-plugin-rector loads that plugin in each Rector worker.
+parameters:
+    pest:
+        configPaths:
+            - %currentWorkingDirectory%/tests

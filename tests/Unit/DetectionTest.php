@@ -273,3 +273,38 @@ it('leaves out a set constant that an older extension release does not have', fu
         ->and(Detection::constants('Acme\\Missing\\SetList', ['ALL']))
         ->toBeEmpty();
 });
+
+describe('the search for Pest.php', function (): void {
+    beforeEach(function (): void {
+        mkdir($this->root . '/tests');
+        mkdir($this->root . '/vendor/pestphp/pest-plugin-phpstan', recursive: true);
+        $this->extension = $this->root . '/vendor/pestphp/pest-plugin-phpstan/extension.neon';
+        file_put_contents($this->extension, "parameters:\n    pest:\n        configPaths: null\n");
+    });
+
+    it('is limited when the Pest set loads a plugin that supports it', function (): void {
+        expect(Detection::searchesForPestConfig([OfficialPestSetList::CODING_STYLE], $this->root))->toBeTrue();
+    });
+
+    it('is left alone without the Pest set', function (): void {
+        expect(Detection::searchesForPestConfig([], $this->root))->toBeFalse();
+    });
+
+    it('is left alone for a plugin without the parameter', function (): void {
+        file_put_contents($this->extension, "parameters:\n    scanDirectories:\n        - src\n");
+
+        expect(Detection::searchesForPestConfig([OfficialPestSetList::CODING_STYLE], $this->root))->toBeFalse();
+    });
+
+    it('is left alone without the plugin', function (): void {
+        unlink($this->extension);
+
+        expect(Detection::searchesForPestConfig([OfficialPestSetList::CODING_STYLE], $this->root))->toBeFalse();
+    });
+
+    it('is left alone without a tests folder', function (): void {
+        rmdir($this->root . '/tests');
+
+        expect(Detection::searchesForPestConfig([OfficialPestSetList::CODING_STYLE], $this->root))->toBeFalse();
+    });
+})->group('extensions');
