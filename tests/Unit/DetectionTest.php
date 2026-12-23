@@ -307,4 +307,4 @@ describe('the search for Pest.php', function (): void {
 
         expect(Detection::searchesForPestConfig([OfficialPestSetList::CODING_STYLE], $this->root))->toBeFalse();
     });
-});
+})->group('extensions');
