@@ -26,7 +26,7 @@
     "require-dev": {
         "hihaho/rector-rules": "^1.7.2",
         "laravel/pao": "^1.1",
-        "laravel/pint": "^1.32",
+        "laravel/pint": "^1.33",
         "mrpunyapal/rector-pest": "^0.2.17",
         "nunomaduro/collision": "^8.0",
         "orchestra/testbench": "^11.4",
