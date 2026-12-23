@@ -36,7 +36,7 @@
         "pestphp/pest-plugin-phpstan": "^5.4",
         "pestphp/pest-plugin-rector": "^5.1",
         "phpstan/phpstan-phpunit": "^2.1",
-        "sandermuller/boost-skills": "^2.70.0",
+        "sandermuller/boost-skills": "^2.71.1",
         "sandermuller/laravel-fluent-validation-rector": "^1.18",
         "sandermuller/package-boost-php": "^1.0",
         "sandermuller/phpstan-preset": "^2.4.4",
