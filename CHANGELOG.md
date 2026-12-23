@@ -5,6 +5,22 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.5 - 2026-12-23
+
+### Changed
+
+- Limited the `Pest.php` search to `tests` when the Pest set loads `pestphp/pest-plugin-phpstan` 5.3 or later (#50).
+  To search other folders, set `pest.configPaths` in your own PHPStan config:
+  ```php
+  ->withPHPStanConfigs([__DIR__ . '/.config/rector-phpstan.neon'])
+  ```
+
+### Fixed
+
+- Fixed slow Rector runs in a checkout with many worktrees under `.claude/worktrees` (#50).
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.4...v2.9.5
+
 ## v2.9.4 - 2026-12-23
 
 ### Changed
