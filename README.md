@@ -92,7 +92,7 @@ With `detect: true` (the default), the preset looks at your folders and at the p
 | `app()`, or `package(composerBased: true)` | `withComposerBased()` for the installed `laravel/framework`, `symfony/framework-bundle`, `doctrine/orm` and `twig/twig` |
 | `phpunit/phpunit` without `pestphp/pest`, in both presets | `withComposerBased(phpunit: true)` |
 | `laravel/framework` in `app()`, or Laravel package discovery in `package()`, with Rector 2.9.5 or later; `driftingly/rector-laravel` with an older Rector | `LARAVEL_CODE_QUALITY`, `LARAVEL_ARRAYACCESS_TO_METHOD_CALL`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`, `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`, `LARAVEL_COLLECTION` |
-| `pestphp/pest-plugin-rector` | `CODING_STYLE` |
+| `pestphp/pest-plugin-rector` | `CODING_STYLE`. With `pestphp/pest-plugin-phpstan` 5.3 or later, also a PHPStan config that limits its search for `Pest.php` to `tests`. Your own `withPHPStanConfigs()` replaces it. |
 | `mrpunyapal/rector-pest` | `PEST_CODE_QUALITY`, `PEST_CHAIN`, and `PEST_LARAVEL` with `pestphp/pest-plugin-laravel` |
 | `hihaho/rector-rules` | `HihahoSetList::ALL` |
 | `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` |

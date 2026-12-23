@@ -99,7 +99,28 @@ final class Detection
             $builder->withSets($sets);
         }
 
+        if (self::searchesForPestConfig($sets, (string) getcwd())) {
+            $builder->withPHPStanConfigs([dirname(__DIR__, 2) . '/resources/pest-config-paths.neon']);
+        }
+
         return $sets;
+    }
+
+    /**
+     * Whether the Pest set loads pestphp/pest-plugin-phpstan into Rector, in a version that can limit
+     * its search for Pest.php (5.3 or later). PHPStan refuses the parameter when the plugin is not
+     * loaded, so this looks for the file in the working directory, as the Pest set itself does.
+     *
+     * @param list<string> $sets
+     */
+    public static function searchesForPestConfig(array $sets, string $workingDirectory): bool
+    {
+        $extension = $workingDirectory . '/vendor/pestphp/pest-plugin-phpstan/extension.neon';
+
+        return array_intersect($sets, self::constants(OfficialPestSetList::class, ['CODING_STYLE'])) !== []
+            && is_dir($workingDirectory . '/tests')
+            && is_file($extension)
+            && str_contains((string) file_get_contents($extension), 'configPaths');
     }
 
     /**
