@@ -38,7 +38,7 @@
         "phpstan/phpstan-phpunit": "^2.1",
         "sandermuller/boost-skills": "^2.70.0",
         "sandermuller/laravel-fluent-validation-rector": "^1.18",
-        "sandermuller/package-boost-php": "^1.0",
+        "sandermuller/package-boost-php": "^1.1",
         "sandermuller/phpstan-preset": "^2.4.4",
         "stolt/php-lean": "^0.9.3",
         "symfony/process": "^8.2",
