@@ -102,7 +102,7 @@ it('sets the shared parallel, memory, import and formatting options', function (
     expect($inspector->get('parallel'))->toBeTrue()
         ->and($inspector->get('parallelTimeoutSeconds'))->toBe(300)
         ->and($inspector->get('parallelMaxNumberOfProcess'))->toBe(6)
-        ->and($inspector->get('parallelJobSize'))->toBe(15)
+        ->and($inspector->get('parallelJobSize'))->toBe(60)
         ->and($inspector->get('memoryLimit'))->toBe('3G')
         ->and($inspector->get('importNames'))->toBeTrue()
         ->and($inspector->get('removeUnusedImports'))->toBeTrue()

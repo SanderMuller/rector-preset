@@ -15,7 +15,11 @@ final class BaseConfig
 {
     public const int PARALLEL_TIMEOUT_SECONDS = 300;
 
-    public const int PARALLEL_JOB_SIZE = 15;
+    /**
+     * Rector replaces a worker after a fixed number of chunks, and each new worker boots the full
+     * container again. Larger chunks give fewer boots, but one chunk must finish within the timeout.
+     */
+    public const int PARALLEL_JOB_SIZE = 60;
 
     public const string MEMORY_LIMIT = '3G';
 
