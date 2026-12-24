@@ -28,7 +28,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # An action update changes only `uses:` lines, so it does not need every matrix job. Any
+  # other change, or a failed lookup, runs the full matrix.
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+
+    steps:
+      - name: Check whether only action versions changed
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGES: ${{ github.event_name == 'pull_request' && format('pulls/{0}/files', github.event.number) || format('compare/{0}...{1}', github.event.before, github.sha) }}
+        run: |
+          full=true
+          if other=$(gh api --paginate "repos/$GITHUB_REPOSITORY/$CHANGES" --jq '
+            (if type == "array" then . else .files end)[]
+            | if (.filename | startswith(".github/")) and .patch then .patch else "+\(.filename)" end
+            | split("\n")[]
+            | select(test("^[+-]") and (test("^[+-] *(- )?uses: ") | not))
+          ') && [ -z "$other" ]; then
+            full=false
+          fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+
   test:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -49,7 +80,7 @@ jobs:
 
     name: P${{ matrix.php }} - ${{ matrix.stability }} - ${{ matrix.rector-laravel }} rector-laravel
 
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -70,11 +101,29 @@ jobs:
       - name: Execute tests
         run: vendor/bin/pest --ci
 
+  # Only action versions changed: test them on one combination.
+  test-action-update:
+    needs: scope
+    if: needs.scope.outputs.full != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        include:
+          - { php: '8.5', stability: prefer-stable, rector-laravel: bundled }
+
+    # A skipped job shows its name without the matrix values, so this name has none.
+    name: Action update
+
+    steps: *test-steps
+
   # The presets reference rector-laravel, the Pest Rector packages, hihaho/rector-rules and
   # laravel-fluent-validation-rector only behind class_exists() checks. This job removes them all
   # and runs the suite again, including the boot tests, to prove those checks. Only the lowest Rector
   # runs without rector-laravel: Rector 2.9.5 and later bundle it.
   without-extensions:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
