@@ -37,6 +37,10 @@ final class BaseConfig
         CpuCores $cpuCores,
         PreparedSets $preparedSets,
     ): RectorConfigBuilder {
+        // Rector 2.9.8 deprecates withAttributesSets() in favor of withComposerBased(). Before 2.9.8 the
+        // composer-based Symfony set lacks most attributes, and Detection turns the composer-based sets
+        // off in some projects.
+        // @phpstan-ignore method.deprecated
         $builder = RectorConfig::configure()
             ->withCache(
                 cacheDirectory: $projectRoot . '/' . self::CACHE_DIRECTORY,

@@ -47,10 +47,11 @@ function presetOf(
     bool $detect = true,
     ?bool $composerBased = null,
     ?string $containerCacheDirectory = null,
+    string $rectorVersion = '2.9.8.0',
 ): BuilderInspector {
     return new BuilderInspector(PresetHarness::build(
         $profile,
-        PresetHarness::project($root, $installed),
+        PresetHarness::project($root, $installed, rectorVersion: $rectorVersion),
         $sets,
         $carbon,
         $unskip,
@@ -137,7 +138,7 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
         static fn (mixed $skip): bool => is_string($skip) && ! str_starts_with($skip, '/'),
     ));
 
-    expect($ruleSkips)->toBe(array_values(array_diff([
+    expect($ruleSkips)->toBe([
         ApplyDefaultInsteadOfNullCoalesceRector::class,
         ReplaceServiceContainerCallArgRector::class,
         ArgumentAdderRector::class,
@@ -145,14 +146,16 @@ it('skips the app rules, including the rector-laravel ones when they exist', fun
         RestoreDefaultNullToNullableTypePropertyRector::class,
         TernaryToNullsafeCoalesceRector::class,
         ExplicitNullableObjectInstanceRector::class,
-        EloquentQueryToModelStaticMethodRector::class,
-    ], rulesThisRectorLacks())));
+    ]);
 })->group('extensions');
 
-it('skips EloquentQueryToModelStaticMethodRector in a package only when the Laravel code-quality set is on', function (): void {
-    expect(presetOf(Profile::Package, $this->root, ['driftingly/rector-laravel'])->skip())->toContain(EloquentQueryToModelStaticMethodRector::class)
-        ->and(presetOf(Profile::Package, $this->root)->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class);
-})->group('extensions')->skip(fn (): bool => rulesThisRectorLacks() !== [], 'Rector added the rule in 2.9.5');
+it('skips EloquentQueryToModelStaticMethodRector only on a Rector that has it in the Laravel code-quality set', function (Profile $profile): void {
+    $laravel = ['driftingly/rector-laravel'];
+
+    expect(presetOf($profile, $this->root, $laravel, rectorVersion: '2.9.7.0')->skip())->toContain(EloquentQueryToModelStaticMethodRector::class)
+        ->and(presetOf($profile, $this->root, rectorVersion: '2.9.7.0')->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class)
+        ->and(presetOf($profile, $this->root, $laravel, rectorVersion: '2.9.8.0')->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class);
+})->with([Profile::App, Profile::Package])->group('extensions')->skip(fn (): bool => rulesThisRectorLacks() !== [], 'Rector added the rule in 2.9.5');
 
 it('removes the unskipped rules from the skip list', function (): void {
     expect(presetOf(Profile::App, $this->root, unskip: [RestoreDefaultNullToNullableTypePropertyRector::class], detect: false)->skip())

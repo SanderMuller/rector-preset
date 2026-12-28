@@ -63,6 +63,8 @@ enum Profile
                 'php' => true,
                 'phpBeforeRector295' => $project->isOlderThan('rector/rector', '2.9.5'),
                 'laravelCodeQuality' => self::hasLaravelSet($extensionSets, 'LARAVEL_CODE_QUALITY'),
+                'laravelCodeQualityBeforeRector298' => $project->isOlderThan('rector/rector', '2.9.8')
+                    && self::hasLaravelSet($extensionSets, 'LARAVEL_CODE_QUALITY'),
                 'laravelContainerString' => self::hasLaravelSet($extensionSets, 'LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME'),
                 'deadCode' => $sets->deadCode,
                 'codeQuality' => $sets->codeQuality,
@@ -90,7 +92,7 @@ enum Profile
     /**
      * Each skipped rule, with the set that registers it.
      *
-     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelContainerString'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
+     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelCodeQualityBeforeRector298'|'laravelContainerString'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
      */
     private function skipSources(): array
     {
@@ -120,7 +122,7 @@ enum Profile
             // On a nullable enum, its rewrite lets the deadCode set delete reachable code.
             ExplicitNullableObjectInstanceRector::class => 'codeQuality',
             // Keeps Model::query()->with() from becoming Model::with(). Rector has this rule since 2.9.5.
-            EloquentQueryToModelStaticMethodRector::class => 'laravelCodeQuality',
+            EloquentQueryToModelStaticMethodRector::class => 'laravelCodeQualityBeforeRector298',
         ];
     }
 
