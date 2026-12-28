@@ -5,6 +5,22 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.6 - 2026-12-28
+
+### Changed
+
+- With Rector 2.9.8, both presets replace a class's own name with `self`. Expect a large diff on the first run.
+  To turn this off, skip the two rules:
+  ```php
+  ->withSkip([OwnClassTypeToSelfRector::class, OwnClassNameToSelfRector::class])
+  ```
+
+### Fixed
+
+- Fixed the `never registered` warning about `EloquentQueryToModelStaticMethodRector` on Rector 2.9.8.
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.5...v2.9.6
+
 ## v2.9.5 - 2026-12-23
 
 ### Changed
