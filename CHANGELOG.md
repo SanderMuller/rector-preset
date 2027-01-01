@@ -5,6 +5,19 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.8 - 2027-01-01
+
+### Changed
+
+- `app()` turns on five more rules when you have `hihaho/rector-rules` and its `HihahoSetList::ALL` is on: `FacadeToHelperFunctionRector`, `FirstPropertyToValueRector`, `PluckToModelKeysRector`, `ToBaseBeforeKeyPluckRector` and `WhereInToWhereIntegerInRawRector`. The last four need `hihaho/rector-rules` 1.10 or later.
+  Most of them can change behaviour, so read [what to check first](https://github.com/SanderMuller/rector-preset#opt-in-rules-of-hihahorector-rules). To turn one off:
+  ```php
+  Preset::app()->withSkip([ToBaseBeforeKeyPluckRector::class])
+  ```
+- If your config already registers these rules, remove them from `withRules()`. Rector warns when a rule is in both.
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.7...v2.9.8
+
 ## v2.9.7 - 2027-01-01
 
 ### Added
