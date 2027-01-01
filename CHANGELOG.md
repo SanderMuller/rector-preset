@@ -5,6 +5,25 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.7 - 2027-01-01
+
+### Added
+
+- Added a `laravelTypes` parameter to `app()` and `package()`. It loads your installed Larastan or phpstan-laravel into Rector.
+
+### Changed
+
+- `app()` turns `laravelTypes` on by default. Rector then boots your application, as PHPStan does, and stops when it does not boot.
+  Expect new changes in code that was clean before, and a longer run. To turn it off:
+  ```php
+  Preset::app(laravelTypes: false)
+  ```
+- If you call only one of `withPHPStanConfigs()` and `withBootstrapFiles()`, Rector can crash in `app()`. Pass the `extension.neon` and `bootstrap.php` of your Laravel extension in both calls, or pass `laravelTypes: false`.
+- With `laravelTypes` on, the preset also loads the PHPStan extension of `hihaho/rector-rules` 1.10 or later.
+- With `laravelTypes` on, the preset skips `RemoveUnnecessaryNullsafeOperatorRector` for `hihaho/rector-rules` below 1.11. It could remove a needed `?->`.
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.6...v2.9.7
+
 ## v2.9.6 - 2026-12-28
 
 ### Changed
