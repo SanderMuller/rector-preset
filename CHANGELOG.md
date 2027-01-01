@@ -5,6 +5,24 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.9 - 2027-01-01
+
+### Changed
+
+- The presets turn on three more sets when you have `sandermuller/laravel-fluent-validation-rector`: `RULE_SET`, `SCHEMA` and `VALIDATED_INPUT`. A set that your version does not have is left out. Check these points before the first run:
+  - `SCHEMA` breaks a child class when its parent class is not in the run. Run Rector on the whole project.
+  - `RULE_SET` ignores a custom validator factory.
+  - `VALIDATED_INPUT` can give `null` where code reads a boolean, an array or a file as a string.
+
+  To turn one off:
+  ```php
+  Preset::app(withoutSets: [FluentValidationSetList::SCHEMA])
+  ```
+- If your config turns off the FluentValidation sets with `withoutSets`, add the three new sets to that list.
+- The presets no longer turn on `withFluentCallNewLine()`, so `session()->invalidate()` stays on one line (#54). To get the line breaks back, add `->withFluentCallNewLine()` to your `rector.php`.
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.8...v2.9.9
+
 ## v2.9.8 - 2027-01-01
 
 ### Changed
