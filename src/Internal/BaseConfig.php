@@ -51,8 +51,7 @@ final class BaseConfig
             ->withParallel(self::PARALLEL_TIMEOUT_SECONDS, $cpuCores->workers(), self::PARALLEL_JOB_SIZE)
             ->withMemoryLimit(self::MEMORY_LIMIT)
             ->withImportNames()
-            ->withAttributesSets()
-            ->withFluentCallNewLine();
+            ->withAttributesSets();
 
         return $preparedSets->applyTo($builder);
     }

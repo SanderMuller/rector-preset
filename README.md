@@ -55,7 +55,7 @@ Each method returns Rector's own `RectorConfigBuilder`. Add your PHP set, config
 return Preset::app(unskip: [Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector::class])
     ->withPhpSets(php84: true)
     ->withSkip([__DIR__ . '/app/Models/Example.php'])
-    ->withFluentCallNewLine(false);
+    ->withFluentCallNewLine();
 ```
 
 ## What the presets set up
@@ -64,7 +64,7 @@ Both presets:
 
 - Cache in `.cache/rector`, and Rector's container cache in `.cache/phpstan`, the directory PHPStan uses as `tmpDir`. The preset creates the directory when it is missing.
 - Parallel workers from the CPU count: 2 cores stay free locally, none on CI, at least 2 and at most 15 workers.
-- `withMemoryLimit('3G')`, `withImportNames()`, `withAttributesSets()` and `withFluentCallNewLine()`.
+- `withMemoryLimit('3G')`, `withImportNames()` and `withAttributesSets()`.
 - The `carbon` set when `nesbot/carbon` is installed.
 
 | Prepared set | `app()` | `package()` |
