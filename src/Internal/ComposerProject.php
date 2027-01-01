@@ -60,6 +60,18 @@ final readonly class ComposerProject
     }
 
     /**
+     * Null when the package is not installed, or when the file is not in the installed release.
+     */
+    public function installedFile(string $package, string $file): ?string
+    {
+        $data = $this->isInstalled($package) ? $this->versions[$package] : null;
+        $directory = is_array($data) ? $data['install_path'] ?? null : null;
+        $path = is_string($directory) ? realpath($directory . '/' . $file) : false;
+
+        return $path === false ? null : $path;
+    }
+
+    /**
      * Whether the root package registers a provider or an alias through Laravel package discovery.
      */
     public function usesLaravelDiscovery(): bool

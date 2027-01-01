@@ -99,10 +99,6 @@ final class Detection
             $builder->withSets($sets);
         }
 
-        if (self::searchesForPestConfig($sets, (string) getcwd())) {
-            $builder->withPHPStanConfigs([dirname(__DIR__, 2) . '/resources/pest-config-paths.neon']);
-        }
-
         return $sets;
     }
 

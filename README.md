@@ -23,7 +23,7 @@ composer remove --dev driftingly/rector-laravel
 composer update rector/rector --with-all-dependencies
 ```
 
-In `package()`, detection of the Laravel sets then changes: see [Detection](#detection). When it no longer finds them, remove the Laravel sets from your `withoutSets` too.
+In `package()`, [detection](#detection) of the Laravel sets then changes. When it no longer finds them, remove them from your `withoutSets` too.
 
 ## Usage
 
@@ -95,6 +95,7 @@ With `detect: true` (the default), the preset looks at your folders and at the p
 | `pestphp/pest-plugin-rector` | `CODING_STYLE`. With `pestphp/pest-plugin-phpstan` 5.3 or later, also a PHPStan config that limits its search for `Pest.php` to `tests`. Your own `withPHPStanConfigs()` replaces it. |
 | `mrpunyapal/rector-pest` | `PEST_CODE_QUALITY`, `PEST_CHAIN`, and `PEST_LARAVEL` with `pestphp/pest-plugin-laravel` |
 | `hihaho/rector-rules` | `HihahoSetList::ALL` |
+| `calebdw/phpstan-laravel` or `larastan/larastan`, in `app()` or `package(laravelTypes: true)` | Its PHPStan extension, see [Laravel types](#laravel-types) |
 | `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` |
 
 `package()` leaves the composer-based framework sets off, because Rector picks their rules from the installed version, not from the range your package supports. Pass `composerBased: true` when your package supports one major version. `composerBased: false` turns every composer-based set off, PHPUnit included.
@@ -111,9 +112,16 @@ return Preset::app(withoutSets: [Hihaho\RectorRules\Set\HihahoSetList::ALL])
     ->withRules([/* the hihaho rules you do use */]);
 ```
 
-`withoutSets` throws an `InvalidArgumentException` for a set the preset did not detect, for example a prepared set such as `SetList::DEAD_CODE`. Turn those off with their parameter.
+`withoutSets` throws an `InvalidArgumentException` for a set the preset did not detect. Turn a prepared set off with its own parameter.
 
 Your own `withPaths()` call replaces the detected paths. `detect: false` turns all detection off.
+
+### Laravel types
+
+Rector does not read `phpstan/extension-installer`. `app()` therefore loads your installed Larastan or phpstan-laravel, so the rules know the types of your models. With it comes the PHPStan extension of `hihaho/rector-rules`, when you have that package.
+
+- Rector then boots your application, as PHPStan does, and stops when it does not boot. In CI, give Rector the same environment as PHPStan. If Livewire makes Rector fail under `APP_ENV=testing`, use `APP_ENV=local`.
+- Your own `withPHPStanConfigs()` or `withBootstrapFiles()` replaces the preset's files for that call only. Then pass the `extension.neon` and `bootstrap.php` of your Laravel extension yourself in both calls, or Rector can crash. Or pass `laravelTypes: false`.
 
 ## Parameters
 
@@ -129,6 +137,7 @@ Both methods take the same named parameters:
 | `detect` | `true` | Folder and package detection |
 | `composerBased` | `null` | `null`: frameworks in `app()`, PHPUnit only in `package()`; `true`: all; `false`: none |
 | `withoutSets` | `[]` | Detected extension sets to leave out |
+| `laravelTypes` | `app()`: `true`, `package()`: `false` | Load the installed Larastan or phpstan-laravel into Rector |
 
 ## Things to know
 

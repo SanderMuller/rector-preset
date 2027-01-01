@@ -47,8 +47,9 @@ final class PresetHarness
 
     /**
      * @param list<string> $installed package names installed in the fake project
+     * @param array<string, string> $packageVersions versions of installed packages, 2.0.0.0 when left out
      */
-    public static function project(string $root, array $installed = [], string $name = 'acme/project', string $rectorVersion = '2.9.8.0'): ComposerProject
+    public static function project(string $root, array $installed = [], string $name = 'acme/project', string $rectorVersion = '2.9.8.0', array $packageVersions = []): ComposerProject
     {
         $versions = [
             $name => ['version' => '1.0.0.0', 'install_path' => $root],
@@ -56,10 +57,19 @@ final class PresetHarness
         ];
 
         foreach ($installed as $package) {
-            $versions[$package] = ['version' => '2.0.0.0', 'install_path' => $root . '/vendor/' . $package];
+            $versions[$package] = ['version' => $packageVersions[$package] ?? '2.0.0.0', 'install_path' => $root . '/vendor/' . $package];
         }
 
         return new ComposerProject($name, $root, $versions);
+    }
+
+    public static function installFile(string $root, string $package, string $file, string $contents = ''): string
+    {
+        $path = $root . '/vendor/' . $package . '/' . $file;
+        @mkdir(dirname($path), recursive: true);
+        file_put_contents($path, $contents);
+
+        return $path;
     }
 
     public static function cpu(int $cores = 8): CpuCores
@@ -85,6 +95,7 @@ final class PresetHarness
         ?bool $composerBased = null,
         ?string $containerCacheDirectory = null,
         array $withoutSets = [],
+        ?bool $laravelTypes = null,
     ): RectorConfigBuilder {
         $isApp = $profile === Profile::App;
         $defaults = [
@@ -120,6 +131,7 @@ final class PresetHarness
             $detect,
             $composerBased,
             $withoutSets,
+            $laravelTypes ?? $isApp,
         );
     }
 }

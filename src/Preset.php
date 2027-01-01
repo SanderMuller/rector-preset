@@ -25,11 +25,13 @@ final class Preset
      * @param ?string $containerCacheDirectory relative to the project root, or absolute; defaults to .cache/phpstan
      * @param ?bool $carbon null: on when nesbot/carbon is installed
      * @param list<string> $unskip rules to remove from the preset's skip list
-     * @param bool $detect false turns off every detection: paths, composer-based and extension sets
+     * @param bool $detect false turns off every detection: paths, composer-based and extension sets, Laravel types
      * @param ?bool $composerBased null: version-bound sets for the installed Laravel, Symfony, Doctrine and Twig,
      *                            plus PHPUnit when the tests are not Pest; false: none
      * @param list<string> $withoutSets detected extension sets to leave out, for example [HihahoSetList::ALL];
      *                                  a set the preset did not detect throws an InvalidArgumentException
+     * @param bool $laravelTypes load the installed Larastan or phpstan-laravel into Rector, so the rules see
+     *                           model types; Rector then boots the application, as PHPStan does
      */
     public static function app(
         ?string $projectRoot = null,
@@ -47,6 +49,7 @@ final class Preset
         bool $detect = true,
         ?bool $composerBased = null,
         array $withoutSets = [],
+        bool $laravelTypes = true,
     ): RectorConfigBuilder {
         $project = ComposerProject::current();
 
@@ -71,6 +74,7 @@ final class Preset
             $detect,
             $composerBased,
             $withoutSets,
+            $laravelTypes,
         );
     }
 
@@ -81,7 +85,7 @@ final class Preset
      * @param ?string $containerCacheDirectory relative to the project root, or absolute; defaults to .cache/phpstan
      * @param ?bool $carbon null: on when nesbot/carbon is installed
      * @param list<string> $unskip rules to remove from the preset's skip list
-     * @param bool $detect false turns off every detection: paths, composer-based and extension sets
+     * @param bool $detect false turns off every detection: paths, composer-based and extension sets, Laravel types
      * @param ?bool $composerBased null: only the PHPUnit set, when the tests are not Pest. Rector binds
      *                            the framework rules to the installed version, not the supported
      *                            range, so a package that supports several Laravel majors would get
@@ -89,6 +93,8 @@ final class Preset
      *                            false: none
      * @param list<string> $withoutSets detected extension sets to leave out, for example [HihahoSetList::ALL];
      *                                  a set the preset did not detect throws an InvalidArgumentException
+     * @param bool $laravelTypes load the installed Larastan or phpstan-laravel into Rector, so the rules see
+     *                           model types; Rector then boots Testbench, as PHPStan does
      */
     public static function package(
         ?string $projectRoot = null,
@@ -106,6 +112,7 @@ final class Preset
         bool $detect = true,
         ?bool $composerBased = null,
         array $withoutSets = [],
+        bool $laravelTypes = false,
     ): RectorConfigBuilder {
         $project = ComposerProject::current();
 
@@ -130,6 +137,7 @@ final class Preset
             $detect,
             $composerBased,
             $withoutSets,
+            $laravelTypes,
         );
     }
 }

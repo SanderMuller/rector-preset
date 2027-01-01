@@ -2,6 +2,8 @@
 
 namespace SanderMuller\RectorPreset\Internal;
 
+use Hihaho\RectorRules\Rector\CodeQuality\RemoveUnnecessaryNullsafeOperatorRector;
+use Hihaho\RectorRules\Set\HihahoSetList;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
@@ -45,7 +47,7 @@ enum Profile
     }
 
     /**
-     * The skips whose rule a turned-on set registers.
+     * The skips that apply: a turned-on set registers the rule, and the installed versions need the skip.
      *
      * Rector warns on every run about a skipped rule that no set registers, so a skip goes when its
      * set is off. The PHP version sets come from the repo's own withPhpSets() call, which the preset
@@ -54,7 +56,7 @@ enum Profile
      * @param list<string> $extensionSets the extension sets the preset turned on
      * @return list<string>
      */
-    public function activeSkips(PreparedSets $sets, array $extensionSets, ComposerProject $project): array
+    public function activeSkips(PreparedSets $sets, array $extensionSets, ComposerProject $project, bool $laravelExtensionLoaded): array
     {
         $active = [];
 
@@ -66,6 +68,9 @@ enum Profile
                 'laravelCodeQualityBeforeRector298' => $project->isOlderThan('rector/rector', '2.9.8')
                     && self::hasLaravelSet($extensionSets, 'LARAVEL_CODE_QUALITY'),
                 'laravelContainerString' => self::hasLaravelSet($extensionSets, 'LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME'),
+                'hihahoBefore111WithLaravelTypes' => $laravelExtensionLoaded
+                    && $project->isOlderThan('hihaho/rector-rules', '1.11.0')
+                    && array_intersect(Detection::constants(HihahoSetList::class, ['ALL']), $extensionSets) !== [],
                 'deadCode' => $sets->deadCode,
                 'codeQuality' => $sets->codeQuality,
                 'typeDeclarations' => $sets->typeDeclarations,
@@ -92,7 +97,7 @@ enum Profile
     /**
      * Each skipped rule, with the set that registers it.
      *
-     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelCodeQualityBeforeRector298'|'laravelContainerString'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
+     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelCodeQualityBeforeRector298'|'laravelContainerString'|'hihahoBefore111WithLaravelTypes'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
      */
     private function skipSources(): array
     {
@@ -123,6 +128,8 @@ enum Profile
             ExplicitNullableObjectInstanceRector::class => 'codeQuality',
             // Keeps Model::query()->with() from becoming Model::with(). Rector has this rule since 2.9.5.
             EloquentQueryToModelStaticMethodRector::class => 'laravelCodeQualityBeforeRector298',
+            // With phpstan-laravel loaded, it removed a needed `?->` from a property that can be null. Fixed in 1.11.0.
+            RemoveUnnecessaryNullsafeOperatorRector::class => 'hihahoBefore111WithLaravelTypes',
         ];
     }
 

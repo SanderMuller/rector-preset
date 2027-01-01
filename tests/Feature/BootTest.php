@@ -11,9 +11,9 @@ use Symfony\Component\Process\Process;
  * unit tests cannot: that every set file resolves, that no skipped rule is missing, and that Rector
  * accepts the config as a whole (for example the level-method check).
  *
- * The extensions this package detects are dev dependencies here, except rector-laravel, which Rector
- * 2.9.5 and later bundle. The CI job "without extensions" removes them and runs this file again,
- * which proves the class_exists() guards.
+ * The extensions this package detects are dev dependencies here. Exceptions: Rector 2.9.5 and later
+ * bundle rector-laravel, and a test uses a stub for Larastan and phpstan-laravel. The CI job
+ * "without extensions" removes them and runs this file again, which proves the class_exists() guards.
  */
 
 function copyFixture(string $fixture, string $target): void
@@ -277,4 +277,26 @@ it('boots the README example', function (): void {
 
     expect($result['errors'])
         ->toBeEmpty();
+});
+
+it('makes Rector load the Laravel extension and run its bootstrap file', function (): void {
+    copyFixture('laravel-app', $this->root);
+    $output = $this->root . '/bootstrap-output';
+    PresetHarness::installFile($this->root, 'larastan/larastan', 'extension.neon', "parameters:\n    earlyTerminatingFunctionCalls:\n        - from_extension_neon\n");
+    // Rector gives a bootstrap file the PHPStan container, so this writes what Rector read from the config above.
+    PresetHarness::installFile(
+        $this->root,
+        'larastan/larastan',
+        'bootstrap.php',
+        '<?php file_put_contents(' . var_export($output, true) . ", implode(',', \$container->getParameter('earlyTerminatingFunctionCalls')));",
+    );
+    $harness = '\\' . PresetHarness::class;
+
+    $result = runRector($this->root, "{$harness}::build(\\" . Profile::class . "::App, {$harness}::project(__DIR__, ['larastan/larastan']))->withPhpSets(php84: true)");
+
+    expect($result['errors'])
+        ->toBeEmpty()
+        ->and($result['exit'])->toBeIn([0, 2])
+        ->and($output)->toBeFile()
+        ->and((string) file_get_contents($output))->toContain('from_extension_neon');
 });

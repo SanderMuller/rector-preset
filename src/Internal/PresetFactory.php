@@ -27,6 +27,7 @@ final class PresetFactory
         bool $detect = true,
         ?bool $composerBased = null,
         array $withoutSets = [],
+        bool $laravelTypes = false,
     ): RectorConfigBuilder {
         $root = ProjectRoot::resolve($projectRoot, $project);
 
@@ -36,7 +37,14 @@ final class PresetFactory
             ? Detection::apply($builder, $project, $root, $profile, $composerBased, $withoutSets)
             : [];
 
-        $skips = SkipList::resolve($profile->activeSkips($preparedSets, $extensionSets, $project), $unskip);
+        $laravelExtension = $detect && $laravelTypes ? LaravelExtension::detect($project) : null;
+
+        PhpStanConfigs::apply($builder, $project, $extensionSets, $laravelExtension);
+
+        $skips = SkipList::resolve(
+            $profile->activeSkips($preparedSets, $extensionSets, $project, $laravelExtension instanceof LaravelExtension),
+            $unskip,
+        );
 
         if ($skips !== []) {
             $builder->withSkip($skips);
