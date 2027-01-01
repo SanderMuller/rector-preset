@@ -221,7 +221,8 @@ it('adds the FluentValidation sets, with RULE_SET before the converters', functi
     $project = PresetHarness::project($this->root, ['sandermuller/laravel-fluent-validation-rector']);
 
     expect(Detection::extensionSets($project, Profile::Package))->toBe([
-        FluentValidationSetList::RULE_SET,
+        // The lowest version that the tests install has no RULE_SET.
+        ...Detection::constants(FluentValidationSetList::class, ['RULE_SET']),
         FluentValidationSetList::ALL,
         FluentValidationSetList::POLISH,
         FluentValidationSetList::SIMPLIFY,
