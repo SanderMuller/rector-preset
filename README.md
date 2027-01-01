@@ -76,6 +76,8 @@ Each prepared set is a parameter, for example `Preset::app(codingStyle: true)`. 
 
 Both presets skip `TernaryToNullsafeCoalesceRector` (its output fails PHPStan's `nullsafe.neverNull`) and `ExplicitNullableObjectInstanceRector` (on a nullable enum it lets `deadCode` delete reachable code). Below Rector 2.9.8, when the Laravel code-quality set is on, both also skip rector-laravel's `EloquentQueryToModelStaticMethodRector`, so `Model::query()->with()` does not become `Model::with()`; later versions no longer have that rule in a set.
 
+With `hihaho/rector-rules` 1.11 or later, both also skip Rector's `CleanupUnneededNullsafeOperatorRector`. It deletes the comments and line breaks in a call chain, and `RemoveUnnecessaryNullsafeOperatorRector` from `hihaho/rector-rules` does the same job. A `?->` directly after a plain function call stays.
+
 `package()` also skips `AddArrowFunctionReturnTypeRector`, `InlineArrayReturnAssignRector`, `PrivatizeFinalClassMethodRector`, `RemoveUselessParamTagRector` and `RemoveUselessReturnTagRector`.
 
 `app()` also skips `ArgumentAdderRector`, `PreferPHPUnitThisCallRector` and `RestoreDefaultNullToNullableTypePropertyRector`, plus rector-laravel's `ApplyDefaultInsteadOfNullCoalesceRector` and `ReplaceServiceContainerCallArgRector`. It adds `PreferPHPUnitSelfCallRector`, and `PrivatizeFinalClassPropertyRector` while `privatization` is off. Below Rector 2.9.5 it skips `ClosureToArrowFunctionRector` too; later versions no longer have that rule in a set.

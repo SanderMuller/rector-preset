@@ -12,6 +12,7 @@ use Hihaho\RectorRules\Set\HihahoSetList;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\NullsafeMethodCall\CleanupUnneededNullsafeOperatorRector;
 use Rector\Contract\Rector\RectorInterface;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
@@ -87,6 +88,9 @@ enum Profile
                 'hihahoBefore111WithLaravelTypes' => $laravelExtensionLoaded
                     && $project->isOlderThan('hihaho/rector-rules', '1.11.0')
                     && self::hasHihahoSet($extensionSets),
+                'codeQualityWithHihaho111' => $sets->codeQuality
+                    && self::hasHihahoSet($extensionSets)
+                    && ! $project->isOlderThan('hihaho/rector-rules', '1.11.0'),
                 'deadCode' => $sets->deadCode,
                 'codeQuality' => $sets->codeQuality,
                 'typeDeclarations' => $sets->typeDeclarations,
@@ -121,7 +125,7 @@ enum Profile
     /**
      * Each skipped rule, with the set that registers it.
      *
-     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelCodeQualityBeforeRector298'|'laravelContainerString'|'hihahoBefore111WithLaravelTypes'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
+     * @return array<string, 'php'|'phpBeforeRector295'|'laravelCodeQuality'|'laravelCodeQualityBeforeRector298'|'laravelContainerString'|'hihahoBefore111WithLaravelTypes'|'codeQualityWithHihaho111'|'deadCode'|'codeQuality'|'typeDeclarations'|'privatization'|'phpunitCodeQuality'>
      */
     private function skipSources(): array
     {
@@ -154,6 +158,8 @@ enum Profile
             EloquentQueryToModelStaticMethodRector::class => 'laravelCodeQualityBeforeRector298',
             // With phpstan-laravel loaded, it removed a needed `?->` from a property that can be null. Fixed in 1.11.0.
             RemoveUnnecessaryNullsafeOperatorRector::class => 'hihahoBefore111WithLaravelTypes',
+            // Deletes the comments and line breaks in a call chain. The rule above does the same job.
+            CleanupUnneededNullsafeOperatorRector::class => 'codeQualityWithHihaho111',
         ];
     }
 

@@ -4,6 +4,7 @@ use Hihaho\RectorRules\Set\HihahoSetList;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\NullsafeMethodCall\CleanupUnneededNullsafeOperatorRector;
 use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
@@ -158,6 +159,18 @@ it('skips EloquentQueryToModelStaticMethodRector only on a Rector that has it in
         ->and(presetOf($profile, $this->root, rectorVersion: '2.9.7.0')->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class)
         ->and(presetOf($profile, $this->root, $laravel, rectorVersion: '2.9.8.0')->skip())->not->toContain(EloquentQueryToModelStaticMethodRector::class);
 })->with([Profile::App, Profile::Package])->group('extensions')->skip(fn (): bool => rulesThisRectorLacks() !== [], 'Rector added the rule in 2.9.5');
+
+it('skips the nullsafe rule of Rector only when the one of rector-rules 1.11 or later replaces it', function (Profile $profile): void {
+    $hihaho = ['hihaho/rector-rules'];
+    $withVersion = fn (string $version): array => new BuilderInspector(PresetHarness::build($profile, PresetHarness::project($this->root, $hihaho, packageVersions: ['hihaho/rector-rules' => $version])))->skip();
+    $withoutSet = PresetHarness::build($profile, PresetHarness::project($this->root, $hihaho), withoutSets: [HihahoSetList::ALL]);
+
+    expect($withVersion('1.11.0.0'))->toContain(CleanupUnneededNullsafeOperatorRector::class)
+        ->and($withVersion('1.10.0.0'))->not->toContain(CleanupUnneededNullsafeOperatorRector::class)
+        ->and(new BuilderInspector($withoutSet)->skip())->not->toContain(CleanupUnneededNullsafeOperatorRector::class)
+        ->and(presetOf($profile, $this->root)->skip())->not->toContain(CleanupUnneededNullsafeOperatorRector::class)
+        ->and(presetOf($profile, $this->root, $hihaho, sets: ['codeQuality' => false])->skip())->not->toContain(CleanupUnneededNullsafeOperatorRector::class);
+})->with([Profile::App, Profile::Package])->group('extensions');
 
 it('removes the unskipped rules from the skip list', function (): void {
     expect(presetOf(Profile::App, $this->root, unskip: [RestoreDefaultNullToNullableTypePropertyRector::class], detect: false)->skip())
