@@ -271,7 +271,7 @@ it('boots the README example', function (): void {
         Preset::app(projectRoot: __DIR__, unskip: [Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector::class])
                 ->withPhpSets(php84: true)
                 ->withSkip([__DIR__ . '/app/Models/Example.php'])
-                ->withFluentCallNewLine(false)
+                ->withFluentCallNewLine()
         PHP;
 
     $result = runRector($this->root, $readmeExample);

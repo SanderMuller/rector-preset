@@ -197,13 +197,13 @@ it('does not add PrivatizeFinalClassPropertyRector to an app that turns privatiz
         ->and($inspector->sets())->toContain(SetList::PRIVATIZATION);
 });
 
-it('turns fluent new lines on in both presets, and a repo can turn them off', function (): void {
+it('leaves fluent new lines off in both presets, and a repo can turn them on', function (): void {
     $builder = PresetHarness::build(Profile::App, PresetHarness::project($this->root), detect: false)
-        ->withFluentCallNewLine(false);
+        ->withFluentCallNewLine();
 
-    expect(presetOf(Profile::App, $this->root, detect: false)->get('isFluentNewLine'))->toBeTrue()
-        ->and(presetOf(Profile::Package, $this->root, detect: false)->get('isFluentNewLine'))->toBeTrue()
-        ->and(new BuilderInspector($builder)->get('isFluentNewLine'))->toBeFalse();
+    expect(presetOf(Profile::App, $this->root, detect: false)->get('isFluentNewLine'))->toBeNull()
+        ->and(presetOf(Profile::Package, $this->root, detect: false)->get('isFluentNewLine'))->toBeNull()
+        ->and(new BuilderInspector($builder)->get('isFluentNewLine'))->toBeTrue();
 });
 
 it('lets a repo call withPhpSets() on the preset', function (): void {

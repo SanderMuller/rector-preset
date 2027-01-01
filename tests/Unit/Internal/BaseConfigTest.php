@@ -106,19 +106,19 @@ it('sets the shared parallel, memory, import and formatting options', function (
         ->and($inspector->get('memoryLimit'))->toBe('3G')
         ->and($inspector->get('importNames'))->toBeTrue()
         ->and($inspector->get('removeUnusedImports'))->toBeTrue()
-        ->and($inspector->get('isFluentNewLine'))->toBeTrue();
+        ->and($inspector->get('isFluentNewLine'))->toBeNull();
 });
 
 it('lets a repo override the overwriting options after the preset', function (): void {
     $builder = BaseConfig::configure($this->root, null, fixedCores(6), allPreparedSets(false))
         ->withParallel(maxNumberOfProcess: 3)
         ->withMemoryLimit('1G')
-        ->withFluentCallNewLine(false);
+        ->withFluentCallNewLine();
     $inspector = new BuilderInspector($builder);
 
     expect($inspector->get('parallelMaxNumberOfProcess'))->toBe(3)
         ->and($inspector->get('memoryLimit'))->toBe('1G')
-        ->and($inspector->get('isFluentNewLine'))->toBeFalse();
+        ->and($inspector->get('isFluentNewLine'))->toBeTrue();
 });
 
 it('maps the prepared-set flags to sets', function (): void {
