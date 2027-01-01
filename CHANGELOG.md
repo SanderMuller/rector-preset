@@ -5,6 +5,18 @@ All notable changes to `sandermuller/rector-preset` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.9.10 - 2027-01-01
+
+### Changed
+
+- With `hihaho/rector-rules` 1.11 or later, the presets skip Rector's `CleanupUnneededNullsafeOperatorRector`, which deletes the comments and line breaks in a call chain. `RemoveUnnecessaryNullsafeOperatorRector` from `hihaho/rector-rules` does the same job. Install `hihaho/rector-rules` 1.11.3 or later, because older versions of that rule delete them too.
+- A `?->` directly after a plain function call, such as `get()?->name()`, now stays. To turn Rector's rule back on:
+  ```php
+  Preset::app(unskip: [CleanupUnneededNullsafeOperatorRector::class])
+  ```
+
+**Full changelog:** https://github.com/SanderMuller/rector-preset/compare/v2.9.9...v2.9.10
+
 ## v2.9.9 - 2027-01-01
 
 ### Changed
