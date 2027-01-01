@@ -94,7 +94,7 @@ With `detect: true` (the default), the preset looks at your folders and at the p
 | `laravel/framework` in `app()`, or Laravel package discovery in `package()`, with Rector 2.9.5 or later; `driftingly/rector-laravel` with an older Rector | `LARAVEL_CODE_QUALITY`, `LARAVEL_ARRAYACCESS_TO_METHOD_CALL`, `LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME`, `LARAVEL_FACADE_ALIASES_TO_FULL_NAMES`, `LARAVEL_COLLECTION` |
 | `pestphp/pest-plugin-rector` | `CODING_STYLE`. With `pestphp/pest-plugin-phpstan` 5.3 or later, also a PHPStan config that limits its search for `Pest.php` to `tests`. Your own `withPHPStanConfigs()` replaces it. |
 | `mrpunyapal/rector-pest` | `PEST_CODE_QUALITY`, `PEST_CHAIN`, and `PEST_LARAVEL` with `pestphp/pest-plugin-laravel` |
-| `hihaho/rector-rules` | `HihahoSetList::ALL` |
+| `hihaho/rector-rules` | `HihahoSetList::ALL`. In `app()` also five opt-in rules, see [Opt-in rules](#opt-in-rules-of-hihahorector-rules) |
 | `calebdw/phpstan-laravel` or `larastan/larastan`, in `app()` or `package(laravelTypes: true)` | Its PHPStan extension, see [Laravel types](#laravel-types) |
 | `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` |
 
@@ -115,6 +115,20 @@ return Preset::app(withoutSets: [Hihaho\RectorRules\Set\HihahoSetList::ALL])
 `withoutSets` throws an `InvalidArgumentException` for a set the preset did not detect. Turn a prepared set off with its own parameter.
 
 Your own `withPaths()` call replaces the detected paths. `detect: false` turns all detection off.
+
+### Opt-in rules of hihaho/rector-rules
+
+With `HihahoSetList::ALL` on, `app()` adds these rules. Read the linked page before the first run, because most of them can change behaviour.
+
+| Rule | Check first |
+|---|---|
+| [`FacadeToHelperFunctionRector`](https://hihaho.github.io/rector-rules/facade-to-helper-function) | Tests that replace a service in the container without `swap()` |
+| [`FirstPropertyToValueRector`](https://hihaho.github.io/rector-rules/first-property-to-value) | Scopes that add a join, and `retrieved` listeners |
+| [`PluckToModelKeysRector`](https://hihaho.github.io/rector-rules/pluck-to-model-keys) | New PHPStan errors |
+| [`ToBaseBeforeKeyPluckRector`](https://hihaho.github.io/rector-rules/to-base-before-key-pluck) | `retrieved` listeners no longer run, nor does an `afterQuery()` callback that is registered outside the call chain. Skip it when your database driver returns integers as strings |
+| [`WhereInToWhereIntegerInRawRector`](https://hihaho.github.io/rector-rules/where-in-to-where-integer-in-raw) | A `null` in the list becomes `0`. Without phpstan-laravel, a text column with an `integer` cast counts as an integer |
+
+Turn one off with `withSkip([ToBaseBeforeKeyPluckRector::class])`. Remove these rules from your own `withRules()`, because Rector warns when a rule is in both.
 
 ### Laravel types
 

@@ -24,7 +24,7 @@
         "rector/rector": "~2.9.2"
     },
     "require-dev": {
-        "hihaho/rector-rules": "^1.7.2",
+        "hihaho/rector-rules": "^1.11",
         "laravel/pao": "^1.1",
         "laravel/pint": "^1.33",
         "mrpunyapal/rector-pest": "^0.2.17",

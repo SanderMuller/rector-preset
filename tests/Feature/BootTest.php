@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Hihaho\RectorRules\Rector\CodeQuality\FacadeToHelperFunctionRector;
 use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use SanderMuller\RectorPreset\Internal\Profile;
 use SanderMuller\RectorPreset\Tests\Support\PresetHarness;
@@ -300,3 +301,33 @@ it('makes Rector load the Laravel extension and run its bootstrap file', functio
         ->and($output)->toBeFile()
         ->and((string) file_get_contents($output))->toContain('from_extension_neon');
 });
+
+it('applies the opt-in rules of rector-rules, also when the project registers them itself', function (string $ownRules): void {
+    copyFixture('laravel-app', $this->root);
+    $file = $this->root . '/app/Models/CachedValue.php';
+    file_put_contents($file, <<<'PHP'
+        <?php declare(strict_types=1);
+
+        namespace App\Models;
+
+        use Illuminate\Support\Facades\Cache;
+
+        final class CachedValue
+        {
+            public function get(): mixed
+            {
+                return Cache::get('key');
+            }
+        }
+
+        PHP);
+
+    $result = runRector($this->root, 'Preset::app(projectRoot: __DIR__)->withPaths([__DIR__ . "/app/Models/CachedValue.php"])' . $ownRules);
+
+    expect($result['errors'])
+        ->toBeEmpty()
+        ->and($result['changed'])->toHaveCount(1);
+})->with([
+    'preset only' => '',
+    'registered twice' => '->withRules([\\' . FacadeToHelperFunctionRector::class . '::class])',
+])->group('extensions');

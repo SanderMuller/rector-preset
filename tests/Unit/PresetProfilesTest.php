@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Hihaho\RectorRules\Set\HihahoSetList;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
@@ -20,6 +21,7 @@ use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
 use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
 use RectorLaravel\Rector\MethodCall\ReplaceServiceContainerCallArgRector;
 use SanderMuller\RectorPreset\Internal\ComposerProject;
+use SanderMuller\RectorPreset\Internal\PresetFactory;
 use SanderMuller\RectorPreset\Internal\Profile;
 use SanderMuller\RectorPreset\Tests\Support\BuilderInspector;
 use SanderMuller\RectorPreset\Tests\Support\PresetHarness;
@@ -178,6 +180,16 @@ it('adds the app rules and no package rules', function (): void {
         ->toBeEmpty();
 });
 
+it('adds the opt-in rules of rector-rules to the app preset, as long as its set is on', function (): void {
+    $hihaho = ['hihaho/rector-rules'];
+    $withoutSet = PresetHarness::build(Profile::App, PresetHarness::project($this->root, $hihaho), withoutSets: [HihahoSetList::ALL]);
+
+    expect(presetOf(Profile::App, $this->root, $hihaho)->sets())->toContain(PresetFactory::HIHAHO_OPT_IN_SET)
+        ->and(new BuilderInspector($withoutSet)->sets())->not->toContain(PresetFactory::HIHAHO_OPT_IN_SET)
+        ->and(presetOf(Profile::App, $this->root)->sets())->not->toContain(PresetFactory::HIHAHO_OPT_IN_SET)
+        ->and(presetOf(Profile::Package, $this->root, $hihaho)->sets())->not->toContain(PresetFactory::HIHAHO_OPT_IN_SET);
+})->group('extensions');
+
 it('does not add PrivatizeFinalClassPropertyRector to an app that turns privatization on', function (): void {
     $inspector = presetOf(Profile::App, $this->root, sets: ['privatization' => true], detect: false);
 
@@ -202,7 +214,7 @@ it('lets a repo call withPhpSets() on the preset', function (): void {
 });
 
 it('keeps every skipped and added rule existing and not deprecated', function (Profile $profile): void {
-    $rules = array_diff([...$profile->skips(), ...$profile->rules(privatization: false)], rulesThisRectorLacks());
+    $rules = array_diff([...$profile->skips(), ...$profile->rules(privatization: false), ...Profile::HIHAHO_OPT_IN_RULES], rulesThisRectorLacks());
 
     foreach ($rules as $rule) {
         expect(class_exists($rule))->toBeTrue($rule . ' no longer exists')

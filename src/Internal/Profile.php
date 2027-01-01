@@ -2,7 +2,12 @@
 
 namespace SanderMuller\RectorPreset\Internal;
 
+use Hihaho\RectorRules\Rector\CodeQuality\FacadeToHelperFunctionRector;
 use Hihaho\RectorRules\Rector\CodeQuality\RemoveUnnecessaryNullsafeOperatorRector;
+use Hihaho\RectorRules\Rector\Eloquent\FirstPropertyToValueRector;
+use Hihaho\RectorRules\Rector\Eloquent\PluckToModelKeysRector;
+use Hihaho\RectorRules\Rector\Eloquent\ToBaseBeforeKeyPluckRector;
+use Hihaho\RectorRules\Rector\Eloquent\WhereInToWhereIntegerInRawRector;
 use Hihaho\RectorRules\Set\HihahoSetList;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
@@ -35,6 +40,17 @@ enum Profile
 {
     case App;
     case Package;
+
+    /**
+     * Rules that hihaho/rector-rules keeps out of HihahoSetList::ALL. The app preset turns them on.
+     */
+    public const array HIHAHO_OPT_IN_RULES = [
+        FacadeToHelperFunctionRector::class,
+        FirstPropertyToValueRector::class,
+        PluckToModelKeysRector::class,
+        ToBaseBeforeKeyPluckRector::class,
+        WhereInToWhereIntegerInRawRector::class,
+    ];
 
     /**
      * Every rule the preset can skip, whatever sets are on. The skip-health check reads this list.
@@ -70,7 +86,7 @@ enum Profile
                 'laravelContainerString' => self::hasLaravelSet($extensionSets, 'LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME'),
                 'hihahoBefore111WithLaravelTypes' => $laravelExtensionLoaded
                     && $project->isOlderThan('hihaho/rector-rules', '1.11.0')
-                    && array_intersect(Detection::constants(HihahoSetList::class, ['ALL']), $extensionSets) !== [],
+                    && self::hasHihahoSet($extensionSets),
                 'deadCode' => $sets->deadCode,
                 'codeQuality' => $sets->codeQuality,
                 'typeDeclarations' => $sets->typeDeclarations,
@@ -92,6 +108,14 @@ enum Profile
     private static function hasLaravelSet(array $extensionSets, string $name): bool
     {
         return array_intersect(Detection::constants(LaravelSetList::class, [$name]), $extensionSets) !== [];
+    }
+
+    /**
+     * @param list<string> $extensionSets
+     */
+    public static function hasHihahoSet(array $extensionSets): bool
+    {
+        return array_intersect(Detection::constants(HihahoSetList::class, ['ALL']), $extensionSets) !== [];
     }
 
     /**

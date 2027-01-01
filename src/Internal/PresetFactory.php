@@ -12,6 +12,8 @@ use Rector\Configuration\RectorConfigBuilder;
  */
 final class PresetFactory
 {
+    public const string HIHAHO_OPT_IN_SET = __DIR__ . '/../../resources/hihaho-opt-in-rules.php';
+
     /**
      * @param list<string> $unskip
      * @param list<string> $withoutSets
@@ -36,6 +38,10 @@ final class PresetFactory
         $extensionSets = $detect
             ? Detection::apply($builder, $project, $root, $profile, $composerBased, $withoutSets)
             : [];
+
+        if ($profile === Profile::App && Profile::hasHihahoSet($extensionSets)) {
+            $builder->withSets([self::HIHAHO_OPT_IN_SET]);
+        }
 
         $laravelExtension = $detect && $laravelTypes ? LaravelExtension::detect($project) : null;
 
