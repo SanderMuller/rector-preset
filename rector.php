@@ -10,7 +10,10 @@ use SanderMuller\RectorPreset\Preset;
 return Preset::package(withoutSets: [
     FluentValidationSetList::ALL,
     FluentValidationSetList::POLISH,
+    FluentValidationSetList::RULE_SET,
+    FluentValidationSetList::SCHEMA,
     FluentValidationSetList::SIMPLIFY,
+    FluentValidationSetList::VALIDATED_INPUT,
     HihahoSetList::ALL,
     PestSetList::PEST_CHAIN,
     PestSetList::PEST_CODE_QUALITY,

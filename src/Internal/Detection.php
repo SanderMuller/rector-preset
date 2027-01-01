@@ -214,8 +214,15 @@ final class Detection
         }
 
         if ($project->isInstalled('sandermuller/laravel-fluent-validation-rector')) {
-            // SCHEMA stays opt-in: only 2 of the 4 surveyed users run it.
-            $sets = [...$sets, ...self::constants(FluentValidationSetList::class, ['ALL', 'POLISH', 'SIMPLIFY'])];
+            // RULE_SET goes first: it converts more string and array rules before ALL makes them fluent.
+            $sets = [...$sets, ...self::constants(FluentValidationSetList::class, [
+                'RULE_SET',
+                'ALL',
+                'POLISH',
+                'SIMPLIFY',
+                'SCHEMA',
+                'VALIDATED_INPUT',
+            ])];
         }
 
         return $sets;

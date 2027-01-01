@@ -217,10 +217,17 @@ it('does not add the hihaho set to hihaho/rector-rules itself', function (): voi
     expect(Detection::extensionSets($project, Profile::Package))->not->toContain(HihahoSetList::ALL);
 })->group('extensions');
 
-it('adds the FluentValidation sets, without SCHEMA', function (): void {
-    expect(detected(Profile::App, $this->root, ['sandermuller/laravel-fluent-validation-rector'])->sets())
-        ->toContain(FluentValidationSetList::ALL, FluentValidationSetList::POLISH, FluentValidationSetList::SIMPLIFY)
-        ->not->toContain(FluentValidationSetList::SCHEMA);
+it('adds the FluentValidation sets, with RULE_SET before the converters', function (): void {
+    $project = PresetHarness::project($this->root, ['sandermuller/laravel-fluent-validation-rector']);
+
+    expect(Detection::extensionSets($project, Profile::Package))->toBe([
+        FluentValidationSetList::RULE_SET,
+        FluentValidationSetList::ALL,
+        FluentValidationSetList::POLISH,
+        FluentValidationSetList::SIMPLIFY,
+        FluentValidationSetList::SCHEMA,
+        FluentValidationSetList::VALIDATED_INPUT,
+    ]);
 })->group('extensions');
 
 it('leaves out the extension sets passed to withoutSets', function (): void {
