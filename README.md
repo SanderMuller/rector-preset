@@ -96,7 +96,7 @@ With `detect: true` (the default), the preset looks at your folders and at the p
 | `mrpunyapal/rector-pest` | `PEST_CODE_QUALITY`, `PEST_CHAIN`, and `PEST_LARAVEL` with `pestphp/pest-plugin-laravel` |
 | `hihaho/rector-rules` | `HihahoSetList::ALL`. In `app()` also five opt-in rules, see [Opt-in rules](#opt-in-rules-of-hihahorector-rules) |
 | `calebdw/phpstan-laravel` or `larastan/larastan`, in `app()` or `package(laravelTypes: true)` | Its PHPStan extension, see [Laravel types](#laravel-types) |
-| `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH` and `SIMPLIFY` |
+| `sandermuller/laravel-fluent-validation-rector` | `FluentValidationSetList::ALL`, `POLISH`, `SIMPLIFY`, [`SCHEMA`](https://sandermuller.github.io/laravel-fluent-validation-rector/schema), [`RULE_SET`](https://sandermuller.github.io/laravel-fluent-validation-rector/rule-set) and [`VALIDATED_INPUT`](https://sandermuller.github.io/laravel-fluent-validation-rector/validated-input). Run Rector on the whole project: `SCHEMA` breaks a child class when its parent is not in the run |
 
 `package()` leaves the composer-based framework sets off, because Rector picks their rules from the installed version, not from the range your package supports. Pass `composerBased: true` when your package supports one major version. `composerBased: false` turns every composer-based set off, PHPUnit included.
 
